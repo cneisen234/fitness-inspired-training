@@ -334,6 +334,188 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ===========================================================================
+   Certifications — framed certificate previews + branded lightbox on the
+   About page. Reuses .card-hard for the card shell.
+   =========================================================================== */
+.cert-thumb {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 12px 26px -20px rgba(37, 51, 64, 0.55);
+  cursor: zoom-in;
+  position: relative;
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+.cert-thumb:hover {
+  box-shadow: 0 18px 34px -20px rgba(37, 51, 64, 0.55);
+  transform: translateY(-2px);
+}
+.cert-thumb-frame {
+  display: block;
+  position: relative;
+  aspect-ratio: 1600 / 1236;
+  border-radius: 0.55rem;
+  overflow: hidden;
+  background: var(--paper);
+}
+.cert-thumb-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translate(-50%, 0.4rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--sky-deep);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 16px -6px rgba(22, 34, 44, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.cert-thumb:hover .cert-thumb-hint,
+.cert-thumb:focus-visible .cert-thumb-hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.cert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  flex-shrink: 0;
+}
+.cert-badge-sky {
+  color: var(--sky-deep);
+  background: var(--sky-soft);
+}
+.cert-badge-coral {
+  color: var(--coral-deep);
+  background: var(--coral-soft);
+}
+
+.cert-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.cert-meta dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--stone);
+}
+.cert-meta dd {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+
+.cert-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(22, 34, 44, 0.78);
+  backdrop-filter: blur(3px);
+  animation: cert-fade 0.18s ease;
+}
+.cert-lightbox-inner {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  background: var(--paper);
+  border-radius: 1.1rem;
+  padding: 1rem;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+}
+.cert-lightbox-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+.cert-lightbox-close {
+  position: absolute;
+  top: -0.85rem;
+  right: -0.85rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--paper);
+  color: var(--charcoal);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.cert-lightbox-close:hover {
+  background: var(--coral);
+  color: #fff;
+  transform: rotate(90deg);
+}
+.cert-lightbox-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding: 0 0.3rem;
+}
+.cert-lightbox-foot p {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--slate);
+}
+@keyframes cert-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (max-width: 500px) {
+  .cert-lightbox-inner {
+    padding-top: 3.4rem; /* clear band so the close button never covers the cert */
+  }
+  .cert-lightbox-close {
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cert-thumb,
+  .cert-thumb-hint,
+  .cert-lightbox,
+  .cert-lightbox-close {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ===========================================================================
    Blog post body — renders the sanitized HTML from the admin editor in the
    brand's voice: Nunito headings, readable slate body, coral/sky accents.
    =========================================================================== */

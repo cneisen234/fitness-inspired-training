@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { site } from '@/lib/site';
+import { site, certifications } from '@/lib/site';
 import { PulseLine } from '@/components/PulseLine';
 import { Emblem } from '@/components/Logo';
 import { Icon } from '@/components/Icons';
+import { CertificateCard } from '@/components/CertificateCard';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -87,6 +88,27 @@ export default function About() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================== Certifications ===================== */}
+      <section className="section" style={{ backgroundColor: 'var(--cream)' }}>
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-2xl mx-auto">
+            <p className="eyebrow eyebrow-coral">Credentials</p>
+            <h2 className="mt-3 text-3xl md:text-5xl">Nationally certified</h2>
+            <div className="divider-pulse mx-auto mt-6" />
+            <p className="mt-6 text-lg leading-relaxed" style={{ color: 'var(--slate)' }}>
+              Current certifications through the National Council on Strength &amp; Fitness.
+              Click either one to see the certificate.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-7 md:grid-cols-2 max-w-4xl mx-auto">
+            {certifications.map((cert) => (
+              <CertificateCard key={cert.key} cert={cert} />
+            ))}
           </div>
         </div>
       </section>

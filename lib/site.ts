@@ -113,6 +113,54 @@ export const values: { title: string; body: string; icon: 'target' | 'medal' | '
   },
 ];
 
+// ---- Credentials ------------------------------------------------------------
+// Transcribed directly off Ashley's two NCSF certificates (the scanned PDFs she
+// sent, stored as webp in /public/photos). Every value below is printed on the
+// certificate itself — nothing here is inferred or rounded up beyond the
+// display month shown next to each exact date in the source comment.
+export type Certification = {
+  key: string;
+  title: string; // the credential, short label
+  issuer: string; // awarding body, spelled out
+  issuerShort: string; // acronym as it appears on the cert
+  issued: string; // "Conferred On" date, display form
+  certNo: string; // "Certification No." printed on the cert
+  validThrough: string; // renewal / expiration date, display form
+  image: string; // webp scan of the certificate in /public/photos
+  alt: string;
+  accent: "sky" | "coral";
+  icon: "medal" | "heart";
+};
+
+export const certifications: Certification[] = [
+  {
+    key: "ncsf-cpt",
+    title: "Certified Personal Trainer",
+    issuer: "National Council on Strength & Fitness",
+    issuerShort: "NCSF",
+    issued: "May 2022", // cert: "Conferred On May 24, 2022"
+    certNo: "2736670", // cert: "Certification No. 2736670"
+    validThrough: "May 2028", // cert: "Renewal Date 05/31/2028"
+    image: "/photos/cert-personal-training.webp",
+    alt: "NCSF Certified Personal Trainer certificate awarded to Ashley Wojciechowski",
+    accent: "sky",
+    icon: "medal",
+  },
+  {
+    key: "ncsf-cpr-aed",
+    title: "CPR & AED Certified",
+    issuer: "National Council on Strength & Fitness",
+    issuerShort: "NCSF",
+    issued: "November 2026", // cert: "Conferred On November 02, 2026"
+    certNo: "5206488", // cert: "Certification No. 5206488"
+    validThrough: "November 2028", // cert: "Expiration Date 11/02/2028"
+    image: "/photos/cert-cpr-aed.webp",
+    alt: "NCSF CPR and AED Training certificate of completion awarded to Ashley Wojciechowski",
+    accent: "coral",
+    icon: "heart",
+  },
+];
+
 // ---- Quick proof points for the hero band ----------------------------------
 // Only claims we can stand behind — no invented client counts.
 export const stats: { value: string; label: string }[] = [
