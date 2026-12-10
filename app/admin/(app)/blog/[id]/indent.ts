@@ -12,7 +12,8 @@
 //
 // Tab is always swallowed (returns true) so it never tabs out of the editor.
 
-import { Extension } from "@tiptap/core";
+import { Extension, type CommandProps } from "@tiptap/core";
+import type { Node as PMNode } from "@tiptap/pm/model";
 
 export const MAX_INDENT = 8;
 const INDENTABLE = ["paragraph", "heading"];
@@ -60,11 +61,11 @@ export const Indent = Extension.create({
   addCommands() {
     const shift =
       (delta: number) =>
-      ({ state, dispatch }: { state: any; dispatch: any }) => {
+      ({ state, dispatch }: CommandProps) => {
         const { from, to } = state.selection;
         let tr = state.tr;
         let changed = false;
-        state.doc.nodesBetween(from, to, (node: any, pos: number) => {
+        state.doc.nodesBetween(from, to, (node: PMNode, pos: number) => {
           if (!this.options.types.includes(node.type.name)) return;
           const cur = (node.attrs.indent as number) || 0;
           const next = Math.min(Math.max(cur + delta, 0), this.options.max);
