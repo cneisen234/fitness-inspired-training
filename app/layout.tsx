@@ -21,11 +21,15 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.siteUrl),
   title: {
     default: `${site.name} — Personal Training, In Person & Online`,
     template: `%s · ${site.name}`,
   },
   description: site.intro,
+  applicationName: site.name,
+  appleWebApp: { title: site.name },
+  openGraph: { siteName: site.name, type: "website" },
   formatDetection: { email: false, address: false, telephone: false },
 };
 

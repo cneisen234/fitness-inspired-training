@@ -11,6 +11,8 @@
 
 export const site = {
   name: "Fitness Inspired Training",
+  // Her live address (linked from Kindling Digital's portfolio). The sitemap, robots file and share links use it.
+  siteUrl: "https://www.fitnessinspiredpersonaltraining.com",
   // "Personal Training" descriptor from her logo lockup.
   descriptor: "Personal Training",
   // The trainer, in her own framing from the call.
