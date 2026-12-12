@@ -33,7 +33,7 @@ export const site = {
 
 // ---- How Ashley trains ------------------------------------------------------
 // Straight from the call: in-person for anyone (especially newer lifters), online
-// for experienced clients / travelers via Everfit, and a hybrid mix of both.
+// for experienced clients / travelers via ABC Trainerize, and a hybrid mix of both.
 export type Service = {
   key: string;
   name: string;
@@ -66,9 +66,9 @@ export const services: Service[] = [
     name: "Online Training",
     tagline: "Your program, wherever you are",
     description:
-      "Custom workouts delivered through the Everfit app — a calendar of sessions with video demos, sets, reps, and notes I write just for you. Built for experienced clients who know their form and travel or train on their own schedule.",
+      "Custom workouts delivered through the ABC Trainerize app — a calendar of sessions with video demos, sets, reps, and notes I write just for you. Built for experienced clients who know their form and travel or train on their own schedule.",
     points: [
-      "Custom programs in the Everfit app",
+      "Custom programs in the ABC Trainerize app",
       "Video demos, sets, reps + coaching notes",
       "Perfect for travel and busy schedules",
     ],
@@ -80,7 +80,7 @@ export const services: Service[] = [
     name: "Hybrid Coaching",
     tagline: "The best of both",
     description:
-      "Mix in-person sessions with online programming — for example, train together some days and follow your Everfit plan the rest. We shape the blend around your week and your goals.",
+      "Mix in-person sessions with online programming — for example, train together some days and follow your ABC Trainerize plan the rest. We shape the blend around your week and your goals.",
     points: [
       "Combine in-person + online sessions",
       "Flexible week-to-week structure",

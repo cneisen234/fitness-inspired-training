@@ -80,7 +80,7 @@ export default async function CheckoutPage({
             <div className="panel accent-sky p-7 md:p-9">
               <h2 className="text-2xl">Checkout</h2>
               <p className="mt-2 mb-6 text-sm" style={{ color: "var(--stone)" }}>
-                After payment, Ashley reaches out personally to build your Everfit plan.
+                After payment, Ashley reaches out personally to build your ABC Trainerize plan.
               </p>
               <CheckoutForm plan={{ id: plan.id, name: plan.name, priceCents: plan.priceCents }} />
             </div>

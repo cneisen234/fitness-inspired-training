@@ -55,7 +55,7 @@ export default async function CheckoutSuccessPage({
               <>Thanks for your purchase. </>
             )}
             {site.trainer} will reach out{email ? <> at <strong>{email}</strong></> : ""} shortly to
-            get your Everfit plan set up.
+            get your ABC Trainerize plan set up.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">

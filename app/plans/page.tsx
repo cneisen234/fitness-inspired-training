@@ -9,7 +9,7 @@ import { PulseLine } from "@/components/PulseLine";
 
 export const metadata: Metadata = {
   title: "Training Plans",
-  description: `Coaching packages from ${site.trainer} at ${site.name} — train in person, online through Everfit, or a blend of both.`,
+  description: `Coaching packages from ${site.trainer} at ${site.name} — train in person, online through ABC Trainerize, or a blend of both.`,
 };
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export default async function PlansPage({
             className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
             style={{ color: "var(--slate)" }}
           >
-            Coaching packages built around you — in person, online through Everfit, or a
+            Coaching packages built around you — in person, online through ABC Trainerize, or a
             blend of both. Purchase below and {site.trainer} reaches out to set up your plan.
           </p>
           <div className="mt-10 max-w-3xl mx-auto fade-up d-4">

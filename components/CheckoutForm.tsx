@@ -146,7 +146,7 @@ function InnerForm({ plan }: { plan: Plan }) {
           rows={3}
           value={goals}
           onChange={(e) => setGoals(e.target.value)}
-          placeholder="What are you hoping to work on? Helps Ashley tailor your Everfit plan."
+          placeholder="What are you hoping to work on? Helps Ashley tailor your ABC Trainerize plan."
           style={fieldStyle}
         />
       </label>

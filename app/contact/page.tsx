@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const steps = [
   { title: 'You reach out', body: 'Tell me your goals and how you’d like to train — in person, online, or a mix.' },
   { title: 'We talk it through', body: 'I’ll follow up to learn more and recommend the right way to get started.' },
-  { title: 'We start training', body: 'I build your plan and we get to work — in the gym or in your Everfit app.' },
+  { title: 'We start training', body: 'I build your plan and we get to work — in the gym or in your ABC Trainerize app.' },
 ];
 
 export default function Contact() {

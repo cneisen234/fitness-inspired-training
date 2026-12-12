@@ -12,14 +12,14 @@ single-admin auth, Server Actions, UploadThing). Payments swap Square → **Stri
   inline images (UploadThing), auto slug, draft/publish.
 - **Workout plans / packages (P2)** → **one-time purchase** (NOT subscriptions). Stripe collects a
   single payment; **Ashley fulfills manually** — after payment she personally reaches out and
-  builds each buyer a custom **Everfit** profile/link (Everfit plans are built per-person; there is
-  **NO Everfit integration**). No customer login / gated content, no recurring billing, no Portal.
+  builds each buyer a custom **ABC Trainerize** profile/link (ABC Trainerize plans are built per-person; there is
+  **NO ABC Trainerize integration**). No customer login / gated content, no recurring billing, no Portal.
 - **Plans (P2)** → fully portal-managed: Ashley edits name/price/features in the portal (admin
   defines **any number** of packages — in-person, online, or hybrid combos, e.g. "Strength — 3
   months") and the app **syncs Products & one-time Prices to Stripe**.
 - **Checkout capture (P2)** → collect the buyer's name + email and an optional **goals/notes**
   field (she customizes per person), so the confirmation email gives Ashley what she needs to reach
-  out and set up their Everfit link.
+  out and set up their ABC Trainerize link.
 - Single admin = Ashley. Public review form lives on a new `/reviews` page and still emails
   Ashley a heads-up per submission (existing SendGrid setup). Blog v1 is one flat feed (no
   tags/categories yet).
@@ -134,7 +134,7 @@ her Stripe dashboard; editing the price rotates the Stripe Price.
   **`payment` mode** for the plan's `stripePriceId`, `success_url`/`cancel_url` back to the site,
   with `customer_email` capture + an optional **goals/notes** field (Checkout `custom_fields`), and
   `metadata.planId`. Server always trusts the DB price, never a client-sent amount.
-- `/plans/success` (reads the session, thank-you + "Ashley will reach out about your Everfit setup")
+- `/plans/success` (reads the session, thank-you + "Ashley will reach out about your ABC Trainerize setup")
   and `/plans/cancelled`. No Customer Portal.
 - Add "Plans" (or "Training Plans") to the site nav.
 
@@ -150,7 +150,7 @@ the success page.
   its own route, not under the auth proxy). Handle:
   - `payment_intent.succeeded` → idempotently insert a `purchases` row (dedupe on PaymentIntent id) →
     **email Ashley** (buyer name, email, package, goals/notes) so she can reach out + build the
-    Everfit link, and a **confirmation email to the buyer** (via `lib/sendgrid.ts`).
+    ABC Trainerize link, and a **confirmation email to the buyer** (via `lib/sendgrid.ts`).
   - `charge.refunded` → flip that purchase's `status` to `refunded`.
 - Admin `app/admin/(app)/purchases/page.tsx` — list purchases (buyer, package, amount, date,
   status, note); read-only. Add "Purchases" to admin nav + a dashboard count.
@@ -197,7 +197,7 @@ return URLs)* *(P2)*. Reuses existing `SENDGRID_*`, `CONTACT_TO_EMAIL`, `*RECAPT
 ## Deferred / decide later (not blocking)
 - Blog tags/categories & search (v1 is one flat feed).
 - Rich-text image cleanup (GC of orphaned UploadThing files).
-- Coupons / promo codes on plans; automatic plan delivery (Everfit invite / file download) instead
+- Coupons / promo codes on plans; automatic plan delivery (ABC Trainerize invite / file download) instead
   of manual fulfillment.
 
 ---

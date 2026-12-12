@@ -1,5 +1,5 @@
 // Emails for a completed plan purchase: a notification to Ashley (so she can reach
-// out and build the Everfit plan) and a confirmation to the buyer. Same email-safe
+// out and build the ABC Trainerize plan) and a confirmation to the buyer. Same email-safe
 // approach as contactEmail.ts — table layout, inlined styles, escaped input.
 
 import { formatCents } from "./money";
@@ -83,7 +83,7 @@ export function buildPurchaseAdminText(p: PurchaseFields): string {
     `Email:    ${p.email}`,
     `Goals:    ${p.note || "—"}`,
     "",
-    "Reach out to set them up in Everfit.",
+    "Reach out to set them up in ABC Trainerize.",
     "",
     "—",
     "Sent from the plans checkout at fitnessinspiredpersonaltraining.com",
@@ -105,7 +105,7 @@ export function buildPurchaseAdminHtml(p: PurchaseFields): string {
     preheader: `${escapeHtml(p.planName)} — ${formatCents(p.amountCents)} from ${name}`,
     eyebrow: "New plan purchase",
     heading: "You&rsquo;ve got a new client",
-    intro: "Someone just bought a plan. Reach out to get them set up in Everfit:",
+    intro: "Someone just bought a plan. Reach out to get them set up in ABC Trainerize:",
     body,
     footer: "Sent from the plans checkout at fitnessinspiredpersonaltraining.com.",
   });
@@ -120,7 +120,7 @@ export function buildPurchaseCustomerText(p: PurchaseFields): string {
     `You bought: ${p.planName}`,
     `Amount:     ${formatCents(p.amountCents)}`,
     "",
-    "Ashley will reach out personally to get your Everfit plan set up. Talk soon!",
+    "Ashley will reach out personally to get your ABC Trainerize plan set up. Talk soon!",
     "",
     "—",
     "Fitness Inspired Training",
@@ -138,7 +138,7 @@ export function buildPurchaseCustomerHtml(p: PurchaseFields): string {
     eyebrow: "Purchase confirmed",
     heading: "You&rsquo;re in — thank you!",
     intro:
-      "Thanks for your purchase. Ashley will reach out personally to get your Everfit plan set up around your goals.",
+      "Thanks for your purchase. Ashley will reach out personally to get your ABC Trainerize plan set up around your goals.",
     body,
     footer: "Questions? Just reply to this email. — Fitness Inspired Training",
   });

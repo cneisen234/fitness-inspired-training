@@ -21,7 +21,7 @@ const approach = [
   {
     step: '02',
     title: 'We build the plan',
-    body: 'A personalized, progressive program — in person, through the Everfit app, or a blend of both — that meets you at your level.',
+    body: 'A personalized, progressive program — in person, through the ABC Trainerize app, or a blend of both — that meets you at your level.',
   },
   {
     step: '03',
@@ -151,13 +151,13 @@ export default function About() {
               </span>
               <div>
                 <p className="eyebrow">What online training means</p>
-                <h2 className="mt-2 text-2xl md:text-4xl">Your program, delivered through Everfit</h2>
+                <h2 className="mt-2 text-2xl md:text-4xl">Your program, delivered through ABC Trainerize</h2>
               </div>
             </div>
 
             <div className="mt-8 grid gap-6 md:grid-cols-2 text-lg leading-relaxed" style={{ color: 'var(--slate)' }}>
               <p>
-                For clients who already know their way around the gym, I write custom programs inside the Everfit
+                For clients who already know their way around the gym, I write custom programs inside the ABC Trainerize
                 app. You get a calendar of workouts you can open any day — each session laid out with video demos,
                 your sets and reps, and notes written just for you.
               </p>
