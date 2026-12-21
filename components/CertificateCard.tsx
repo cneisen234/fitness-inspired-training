@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Icon } from "@/components/Icons";
+import { useDialog } from "@/components/use-dialog";
 import type { Certification } from "@/lib/site";
 
 // A single credential: a framed preview of the real certificate plus the facts
@@ -24,7 +25,7 @@ export function CertificateCard({ cert }: { cert: Certification }) {
         type="button"
         onClick={() => setOpen(true)}
         className="cert-thumb"
-        aria-label={`View the ${cert.title} certificate`}
+        aria-label={`View certificate: ${cert.title}`}
       >
         <span className="cert-thumb-frame">
           <Image
@@ -80,24 +81,13 @@ export function CertificateCard({ cert }: { cert: Certification }) {
 }
 
 function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Focus trap, Escape to close, focus return to the trigger, body-scroll lock.
+  useDialog(true, onClose, dialogRef);
 
   return createPortal(
     <div
+      ref={dialogRef}
       className="cert-lightbox"
       role="dialog"
       aria-modal="true"
@@ -106,7 +96,6 @@ function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void 
     >
       <div className="cert-lightbox-inner" onClick={(e) => e.stopPropagation()}>
         <button
-          ref={closeRef}
           type="button"
           className="cert-lightbox-close"
           onClick={onClose}

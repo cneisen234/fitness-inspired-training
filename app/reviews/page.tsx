@@ -22,7 +22,7 @@ export default async function Reviews() {
         <div className="container mx-auto px-4 pt-16 pb-14 md:pt-24 md:pb-16 text-center">
           <p className="eyebrow eyebrow-coral fade-up d-1">Reviews</p>
           <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
-            Real people, <span style={{ color: 'var(--coral)' }}>real progress</span>
+            Real people, <span style={{ color: 'var(--coral-deep)' }}>real progress</span>
           </h1>
           <p className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--slate)' }}>
             Trained with {site.trainer}? Share how it went — your words help someone else take
@@ -73,7 +73,7 @@ export default async function Reviews() {
       <section className="relative overflow-hidden lanes-dark" style={{ backgroundColor: 'var(--sky-deep)' }}>
         <div className="container mx-auto px-4 py-16 text-center relative">
           <Emblem width={92} color="#fff" className="mx-auto" />
-          <p className="mt-5 text-lg max-w-xl mx-auto" style={{ color: 'rgba(234, 242, 248, 0.9)' }}>
+          <p className="mt-5 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)' }}>
             Thank you for being part of the {site.name} community.
           </p>
         </div>

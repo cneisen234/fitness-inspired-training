@@ -52,7 +52,7 @@ export default async function PlansPage({
         <div className="container mx-auto px-4 pt-16 pb-14 md:pt-24 md:pb-16 text-center">
           <p className="eyebrow eyebrow-coral fade-up d-1">Training Plans</p>
           <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
-            Pick your <span style={{ color: "var(--coral)" }}>starting line</span>
+            Pick your <span style={{ color: "var(--coral-deep)" }}>starting line</span>
           </h1>
           <p
             className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
@@ -73,7 +73,7 @@ export default async function PlansPage({
           {error === "unavailable" && (
             <p
               className="max-w-xl mx-auto mb-8 text-center text-sm rounded-xl px-4 py-3"
-              style={{ backgroundColor: "var(--coral-soft)", color: "var(--coral-deep)", fontWeight: 600 }}
+              style={{ backgroundColor: "var(--coral-soft)", color: "var(--coral-ink)", fontWeight: 600 }}
               role="alert"
             >
               That plan isn’t available right now. Please pick another or get in touch.

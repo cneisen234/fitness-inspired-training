@@ -30,7 +30,7 @@ function getToken(): Promise<string> {
 const fieldStyle: React.CSSProperties = {
   width: '100%',
   borderRadius: '0.75rem',
-  border: '1.5px solid var(--border)',
+  border: '1.5px solid var(--field-border)',
   backgroundColor: 'var(--paper)',
   padding: '0.7rem 0.9rem',
   color: 'var(--charcoal)',
@@ -135,7 +135,7 @@ export default function ReviewForm() {
         {/* Star rating */}
         <div>
           <Label>Your rating</Label>
-          <div className="flex items-center gap-1.5" onMouseLeave={() => setHovered(0)}>
+          <div role="group" aria-label="Your rating" className="flex items-center gap-1.5" onMouseLeave={() => setHovered(0)}>
             {[1, 2, 3, 4, 5].map((n) => {
               const on = (hovered || rating) >= n;
               return (
@@ -147,7 +147,7 @@ export default function ReviewForm() {
                   onMouseEnter={() => setHovered(n)}
                   onClick={() => setRating(n)}
                   className="p-1 transition-transform hover:scale-110"
-                  style={{ color: on ? 'var(--amber)' : 'var(--border)', lineHeight: 0 }}
+                  style={{ color: on ? 'var(--amber)' : 'var(--stone)', lineHeight: 0 }}
                 >
                   <StarIcon size={30} />
                 </button>
@@ -180,7 +180,7 @@ export default function ReviewForm() {
         {status === 'error' && (
           <p
             className="text-sm rounded-xl px-4 py-3"
-            style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-deep)', fontWeight: 600 }}
+            style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-ink)', fontWeight: 600 }}
             role="alert"
           >
             {error}

@@ -21,10 +21,12 @@
   --coral: #f2765c;
   --coral-deep: #d85c43;    /* richer coral for borders + hovers */
   --coral-soft: #fbe0d9;    /* pale wash */
+  --coral-ink: #a63f28;     /* dark coral for text on light/soft washes — WCAG AA (≥4.5:1) */
 
   /* Amber — the highlight. Streaks, stars, small pops. Used sparingly. */
   --amber: #f2b84b;
   --amber-deep: #d9992c;
+  --amber-ink: #7d5f12;     /* dark amber for text on light/soft washes — WCAG AA */
   --amber-soft: #fbebcb;
 
   /* Cool neutrals — the clean, airy ground. */
@@ -32,9 +34,10 @@
   --paper: #ffffff;         /* cards + lighter surfaces */
   --charcoal: #253340;      /* headings + body — deep blue-charcoal */
   --slate: #4a5a67;         /* muted body text */
-  --stone: #7b8a96;         /* labels, secondary text */
+  --stone: #5f6d78;         /* labels, secondary text — darkened to ~5:1 on cream (WCAG AA) */
   --bone: #eaf2f8;          /* text on dark bands */
   --border: #dce6ed;        /* hairline */
+  --field-border: #859098;  /* form field outlines: --stone thinned just to 3:1 on cream, so a field reads as a field */
   --ink: #16222c;           /* deepest navy-black — footer + dark bands */
 
   --background: var(--cream);
@@ -54,6 +57,43 @@ button:not(:disabled),
 [role="button"] {
   cursor: pointer;
 }
+
+/* ---- Keyboard focus (WCAG 2.4.7): a visible, branded, consistent ring that
+   replaces the inconsistent UA default (which disappears on dark/colored
+   surfaces). ---- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 2px;
+}
+/* On dark surfaces a light ring is needed to hold 3:1 contrast. */
+.nav-overlay :is(a, button):focus-visible,
+footer :is(a, button, input, select, textarea):focus-visible,
+.lanes-dark :is(a, button):focus-visible {
+  outline-color: var(--bone);
+}
+
+/* Skip link: the first focusable element, hidden until focused (WCAG 2.4.1). */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0;
+  z-index: 60;
+  transform: translateY(-120%);
+  padding: 0.7rem 1.2rem;
+  border-radius: 0 0 12px 12px;
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 800;
+  color: #fff;
+  background-color: var(--sky-deep);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+main:focus { outline: none; } /* no box when the skip link lands focus on <main> */
 
 /* iOS Safari zooms the page in whenever a focused form control's font-size is
    under 16px. On touch devices, force every control to 16px so focusing a field
@@ -98,7 +138,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   color: var(--sky-deep);
 }
-.eyebrow-coral { color: var(--coral-deep); }
+.eyebrow-coral { color: var(--coral-ink); }
 .eyebrow-on-dark { color: var(--sky); }
 
 .section { padding: 5.5rem 1rem; }
@@ -128,12 +168,14 @@ h1, h2, h3, h4, h5, h6 {
 .btn:active { transform: translate(3px, 3px); }
 
 .btn-coral {
-  color: #fff;
+  color: var(--ink); /* dark text ON the branded coral — WCAG AA 5.6:1 (was #fff at 2.8:1) */
   background-color: var(--coral);
   border-color: var(--coral-deep);
   box-shadow: 3px 3px 0 var(--coral-deep);
 }
-.btn-coral:hover { background-color: var(--coral-deep); transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--coral-deep); }
+/* Keep the coral background on hover so the dark text stays ≥4.5:1; the press
+   (translate + shadow collapse) is the feedback, not a colour change. */
+.btn-coral:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--coral-deep); }
 .btn-coral:active { box-shadow: 0 0 0 var(--coral-deep); }
 
 .btn-blue {
@@ -224,8 +266,8 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 9999px;
   padding: 0.3rem 0.85rem;
 }
-.chip-coral { color: var(--coral-deep); background-color: var(--coral-soft); }
-.chip-amber { color: var(--amber-deep); background-color: var(--amber-soft); }
+.chip-coral { color: var(--coral-ink); background-color: var(--coral-soft); }
+.chip-amber { color: var(--amber-ink); background-color: var(--amber-soft); }
 .chip-on-dark { color: var(--bone); background-color: rgba(234, 242, 248, 0.14); }
 .chip-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor; }
 
@@ -239,9 +281,9 @@ h1, h2, h3, h4, h5, h6 {
   font-size: 0.6rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--amber-deep);
+  color: var(--amber-ink);
   background-color: transparent;
-  border: 1.5px dashed var(--amber-deep);
+  border: 1.5px dashed var(--amber-ink);
   border-radius: 9999px;
   padding: 0.12rem 0.55rem;
   white-space: nowrap;
@@ -304,13 +346,6 @@ h1, h2, h3, h4, h5, h6 {
 .d-4 { animation-delay: 0.32s; }
 .d-5 { animation-delay: 0.4s; }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-9px) rotate(2deg); }
-}
-.floaty { animation: floaty 6s ease-in-out infinite; }
-.floaty-slow { animation: floaty 8.5s ease-in-out infinite; }
-
 /* The heartbeat line drawing itself in — used on the signature PulseLine. */
 @keyframes pulseDraw {
   from { stroke-dashoffset: var(--dash, 1200); }
@@ -326,7 +361,7 @@ h1, h2, h3, h4, h5, h6 {
 .beat { animation: beat 1.8s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .floaty, .floaty-slow, .pulse-draw, .beat {
+  .fade-up, .pulse-draw, .beat {
     animation: none;
     opacity: 1;
     stroke-dashoffset: 0;
@@ -475,7 +510,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .cert-lightbox-close:hover {
   background: var(--coral);
-  color: #fff;
+  color: var(--ink);
   transform: rotate(90deg);
 }
 .cert-lightbox-foot {
@@ -574,7 +609,7 @@ h1, h2, h3, h4, h5, h6 {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.post-content a:hover { color: var(--coral-deep); }
+.post-content a:hover { color: var(--coral-ink); }
 .post-content strong { color: var(--charcoal); font-weight: 800; }
 .post-content ul, .post-content ol { padding-left: 1.5em; }
 .post-content ul { list-style: disc; }

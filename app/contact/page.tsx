@@ -23,7 +23,7 @@ export default function Contact() {
         <div className="container mx-auto px-4 pt-16 pb-14 md:pt-24 md:pb-16 text-center">
           <p className="eyebrow eyebrow-coral fade-up d-1">Contact</p>
           <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
-            Let&apos;s get <span style={{ color: 'var(--coral)' }}>started</span>
+            Let&apos;s get <span style={{ color: 'var(--coral-deep)' }}>started</span>
           </h1>
           <p className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--slate)' }}>
             Ready to train, or just have a question? Reach out and we&apos;ll figure out the best way to hit your goals together.
@@ -80,7 +80,7 @@ export default function Contact() {
       <section className="relative overflow-hidden lanes-dark" style={{ backgroundColor: 'var(--sky-deep)' }}>
         <div className="container mx-auto px-4 py-16 text-center relative">
           <Emblem width={92} color="#fff" className="mx-auto" />
-          <p className="mt-5 text-lg max-w-xl mx-auto" style={{ color: 'rgba(234, 242, 248, 0.9)' }}>
+          <p className="mt-5 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)' }}>
             However you want to train, it starts with a message. I&apos;m looking forward to hearing from you.
           </p>
         </div>

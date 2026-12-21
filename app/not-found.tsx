@@ -32,7 +32,7 @@ export default function NotFound() {
           <span className="sr-only">404 — page not found</span>
 
           <h1 className="mt-5 text-3xl md:text-4xl leading-[1.05]">
-            This page <span style={{ color: "var(--coral)" }}>skipped</span> leg day.
+            This page <span style={{ color: "var(--coral-deep)" }}>skipped</span> leg day.
           </h1>
           <p className="mt-3 text-lg" style={{ color: "var(--slate)", lineHeight: 1.7 }}>
             That link didn&rsquo;t make the cut — but we can get you back to the good stuff.

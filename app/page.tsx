@@ -19,7 +19,7 @@ export default async function Home() {
         <Emblem
           width={520}
           color="var(--sky)"
-          className="pointer-events-none select-none hidden md:block floaty-slow"
+          className="pointer-events-none select-none hidden md:block"
           style={{ position: 'absolute', top: '14%', right: '-90px', opacity: 0.07 }}
         />
         <div className="container mx-auto px-4 pt-16 pb-20 md:pt-24 md:pb-28 relative">
@@ -32,7 +32,7 @@ export default async function Home() {
               Get stronger.
               <br />
               <span style={{ color: 'var(--sky-deep)' }}>Move better.</span>{' '}
-              <span style={{ color: 'var(--coral)' }}>Feel it.</span>
+              <span style={{ color: 'var(--coral-deep)' }}>Feel it.</span>
             </h1>
 
             <p className="mt-6 fade-up d-3 text-lg md:text-xl leading-relaxed mx-auto max-w-2xl" style={{ color: 'var(--slate)' }}>
@@ -92,7 +92,7 @@ export default async function Home() {
 
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {services.map((svc) => {
-              const deep = svc.accent === 'amber' ? 'amber-deep' : svc.accent === 'coral' ? 'coral-deep' : 'sky-deep';
+              const deep = svc.accent === 'amber' ? 'amber-ink' : svc.accent === 'coral' ? 'coral-ink' : 'sky-deep'; // the -ink shades: small text at 4.5:1
               return (
                 <div key={svc.key} className={`panel accent-${svc.accent} p-7 flex flex-col`}>
 
@@ -147,9 +147,9 @@ export default async function Home() {
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover"
-                  priority
+                  loading="eager"
                 />
-                <span className="chip chip-amber absolute left-4 bottom-4 floaty">
+                <span className="chip chip-amber absolute left-4 bottom-4">
                   <StarIcon size={14} /> {site.yearsExperience}+ years coaching
                 </span>
               </div>
@@ -236,7 +236,7 @@ export default async function Home() {
           <h2 className="mt-6 text-3xl md:text-5xl" style={{ color: '#fff' }}>
             Ready to start?
           </h2>
-          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'rgba(234, 242, 248, 0.85)' }}>
+          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)' }}>
             Tell me a little about your goals and how you&apos;d like to train. Let&apos;s build a plan that&apos;s actually yours.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">

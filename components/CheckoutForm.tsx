@@ -19,17 +19,24 @@ const appearance: Appearance = {
   variables: {
     colorPrimary: '#f2765c',
     colorText: '#253340',
-    colorDanger: '#d85c43',
+    // --coral-ink: Stripe's error messages are small text, and --coral-deep
+    // (#d85c43) is only 3.6:1 on white; coral-ink is 6.3:1.
+    colorDanger: '#a63f28',
     fontFamily: 'Nunito Sans, system-ui, sans-serif',
     borderRadius: '12px',
     spacingUnit: '4px',
+  },
+  rules: {
+    // Same outline as the site's own fields (--field-border, 3:1), so the card
+    // fields read as fields.
+    '.Input': { borderColor: '#859098' },
   },
 };
 
 const fieldStyle: React.CSSProperties = {
   width: '100%',
   borderRadius: '0.75rem',
-  border: '1.5px solid var(--border)',
+  border: '1.5px solid var(--field-border)',
   backgroundColor: 'var(--paper)',
   padding: '0.7rem 0.9rem',
   color: 'var(--charcoal)',
@@ -156,7 +163,7 @@ function InnerForm({ plan }: { plan: Plan }) {
         <div
           style={{
             borderRadius: '0.75rem',
-            border: '1.5px solid var(--border)',
+            border: '1.5px solid var(--field-border)',
             backgroundColor: 'var(--paper)',
             padding: '0.9rem',
           }}
@@ -168,7 +175,7 @@ function InnerForm({ plan }: { plan: Plan }) {
       {error && (
         <p
           className="text-sm rounded-xl px-4 py-3"
-          style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-deep)', fontWeight: 600 }}
+          style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-ink)', fontWeight: 600 }}
           role="alert"
         >
           {error}

@@ -79,7 +79,7 @@ export default async function BlogPostPage({
 
           <p
             className="mt-8 text-xs font-extrabold uppercase tracking-[0.16em]"
-            style={{ color: "var(--coral-deep)" }}
+            style={{ color: "var(--coral-ink)" }}
           >
             {fmtDate(post.publishedAt)}
           </p>
@@ -105,7 +105,7 @@ export default async function BlogPostPage({
                 fill
                 sizes="(max-width: 1024px) 100vw, 896px"
                 className="object-cover"
-                priority
+                loading="eager"
               />
             </div>
           </div>
@@ -123,7 +123,7 @@ export default async function BlogPostPage({
           <h2 className="text-3xl md:text-4xl" style={{ color: "#fff" }}>
             Ready to train with intention?
           </h2>
-          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: "rgba(234, 242, 248, 0.85)" }}>
+          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: "var(--bone)" }}>
             Tell {site.trainer} about your goals and find the right way to train — in person
             or online.
           </p>

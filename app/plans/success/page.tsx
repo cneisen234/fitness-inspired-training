@@ -46,7 +46,7 @@ export default async function CheckoutSuccessPage({
           </div>
 
           <h1 className="mt-6 text-3xl md:text-4xl">
-            You&rsquo;re <span style={{ color: "var(--coral)" }}>in!</span>
+            You&rsquo;re <span style={{ color: "var(--coral-deep)" }}>in!</span>
           </h1>
           <p className="mt-4 text-lg leading-relaxed" style={{ color: "var(--slate)" }}>
             {planName ? (

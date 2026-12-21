@@ -31,7 +31,7 @@ function getToken(): Promise<string> {
 const fieldStyle: React.CSSProperties = {
   width: '100%',
   borderRadius: '0.75rem',
-  border: '1.5px solid var(--border)',
+  border: '1.5px solid var(--field-border)',
   backgroundColor: 'var(--paper)',
   padding: '0.7rem 0.9rem',
   color: 'var(--charcoal)',
@@ -151,7 +151,7 @@ export default function ContactForm() {
         {status === 'error' && (
           <p
             className="text-sm rounded-xl px-4 py-3"
-            style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-deep)', fontWeight: 600 }}
+            style={{ backgroundColor: 'var(--coral-soft)', color: 'var(--coral-ink)', fontWeight: 600 }}
             role="alert"
           >
             {error}

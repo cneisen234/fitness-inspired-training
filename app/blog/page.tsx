@@ -37,7 +37,7 @@ export default async function BlogIndex() {
         <div className="container mx-auto px-4 pt-16 pb-14 md:pt-24 md:pb-16 text-center">
           <p className="eyebrow eyebrow-coral fade-up d-1">The Blog</p>
           <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
-            Notes from the <span style={{ color: "var(--coral)" }}>gym floor</span>
+            Notes from the <span style={{ color: "var(--coral-deep)" }}>gym floor</span>
           </h1>
           <p
             className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
@@ -112,7 +112,7 @@ export default async function BlogIndex() {
                     )}
                     <span
                       className="mt-5 inline-flex items-center gap-1.5 text-sm font-extrabold"
-                      style={{ color: "var(--coral-deep)" }}
+                      style={{ color: "var(--coral-ink)" }}
                     >
                       Read post
                       <span aria-hidden className="transition-transform group-hover:translate-x-1">

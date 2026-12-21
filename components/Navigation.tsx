@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { navLinks } from '@/lib/site';
 import { EmblemBadge } from './Logo';
+import { useDialog } from './use-dialog';
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,13 +20,9 @@ export default function Navigation() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll while the full-screen menu is open.
-  useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  // Full-screen menu: focus trap, Escape to close, focus return, body-scroll lock.
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useDialog(isOpen, () => setIsOpen(false), overlayRef);
 
   return (
     <>
@@ -53,7 +50,7 @@ export default function Navigation() {
                 </span>
                 <span
                   className="block text-[0.6rem] font-extrabold uppercase tracking-[0.32em] mt-0.5"
-                  style={{ color: 'var(--coral-deep)', fontFamily: 'var(--font-nunito-sans)' }}
+                  style={{ color: 'var(--coral-ink)', fontFamily: 'var(--font-nunito-sans)' }}
                 >
                   Training
                 </span>
@@ -68,6 +65,7 @@ export default function Navigation() {
                   <li key={l.href}>
                     <Link
                       href={l.href}
+                      aria-current={active ? 'page' : undefined}
                       className="relative px-3.5 py-2 text-sm font-bold transition-colors hover:opacity-70"
                       style={{ color: active ? 'var(--sky-deep)' : 'var(--charcoal)' }}
                     >
@@ -124,7 +122,9 @@ export default function Navigation() {
 
       {/* Full-screen mobile overlay */}
       <div
-        className={`md:hidden fixed inset-0 z-40 transition-all duration-300 ${
+        ref={overlayRef}
+        inert={!isOpen || undefined}
+        className={`nav-overlay md:hidden fixed inset-0 z-40 transition-all duration-300 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         style={{ backgroundColor: 'var(--ink)' }}
@@ -150,7 +150,7 @@ export default function Navigation() {
                     className={isOpen ? 'fade-up' : ''}
                     style={{ animationDelay: `${idx * 60}ms` }}
                   >
-                    <Link href={l.href} onClick={() => setIsOpen(false)} className="group flex items-baseline py-2.5">
+                    <Link href={l.href} onClick={() => setIsOpen(false)} aria-current={active ? 'page' : undefined} className="group flex items-baseline py-2.5">
                       <span
                         className="wordmark text-4xl transition-colors"
                         style={{ color: active ? 'var(--coral)' : 'var(--bone)' }}

@@ -31,9 +31,9 @@ export default function Footer() {
 
             {/* Explore */}
             <div>
-              <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] mb-4" style={{ color: 'var(--sky)' }}>
+              <h2 className="text-xs font-extrabold uppercase tracking-[0.2em] mb-4" style={{ color: 'var(--sky)' }}>
                 Explore
-              </h3>
+              </h2>
               <ul className="space-y-2.5">
                 {navLinks.map((l) => (
                   <li key={l.href}>
@@ -51,9 +51,9 @@ export default function Footer() {
 
             {/* Get in touch */}
             <div>
-              <h3 className="text-xs font-extrabold uppercase tracking-[0.2em] mb-4" style={{ color: 'var(--sky)' }}>
+              <h2 className="text-xs font-extrabold uppercase tracking-[0.2em] mb-4" style={{ color: 'var(--sky)' }}>
                 Get in Touch
-              </h3>
+              </h2>
               <p className="text-sm leading-relaxed mb-3" style={{ color: 'rgba(234, 242, 248, 0.72)' }}>
                 Ready to start, or have a question? The contact page is the fastest way to reach me.
               </p>

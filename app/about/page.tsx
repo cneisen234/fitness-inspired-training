@@ -30,6 +30,10 @@ const approach = [
   },
 ];
 
+// Step numbers in the sky, coral and amber of each panel's spine, each a shade deeper so the big numerals
+// reach 3:1 on white (WCAG large text); the plain brand colors were 2.2-2.6:1.
+const STEP_COLORS = ['#4d9ace', '#e67057', '#c18827'];
+
 export default function About() {
   return (
     <>
@@ -39,7 +43,7 @@ export default function About() {
           <p className="eyebrow eyebrow-coral fade-up d-1">About</p>
           <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
             Coaching with <span style={{ color: 'var(--sky-deep)' }}>heart</span> and{' '}
-            <span style={{ color: 'var(--coral)' }}>experience</span>
+            <span style={{ color: 'var(--coral-deep)' }}>experience</span>
           </h1>
           <p className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed" style={{ color: 'var(--slate)' }}>
             {site.intro}
@@ -66,7 +70,7 @@ export default function About() {
                   fill
                   sizes="(max-width: 768px) 100vw, 380px"
                   className="object-cover"
-                  priority
+                  loading="eager"
                 />
               </div>
             </div>
@@ -125,7 +129,7 @@ export default function About() {
           <div className="mt-14 grid gap-6 md:grid-cols-3">
             {approach.map((a, i) => (
               <div key={a.step} className={`panel panel-spine accent-${['sky', 'coral', 'amber'][i]} p-7`}>
-                <span className="wordmark text-5xl" style={{ color: `var(--${['sky', 'coral', 'amber'][i]}${i === 2 ? '-deep' : ''})`, opacity: 0.9 }}>
+                <span className="wordmark text-5xl" style={{ color: STEP_COLORS[i] }}>
                   {a.step}
                 </span>
                 <h3 className="mt-3 text-2xl">{a.title}</h3>
@@ -186,7 +190,7 @@ export default function About() {
           <h2 className="mt-6 text-3xl md:text-5xl" style={{ color: '#fff' }}>
             Let&apos;s build your plan
           </h2>
-          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'rgba(234, 242, 248, 0.85)' }}>
+          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)' }}>
             Reach out and tell me about your goals. I&apos;ll help you figure out the right way to train.
           </p>
           <div className="mt-8">
