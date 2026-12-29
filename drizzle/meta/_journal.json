@@ -43,6 +43,13 @@
       "when": 1798568338621,
       "tag": "0005_purchase_pending",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798586496445,
+      "tag": "0006_drop_old_stripe_columns",
+      "breakpoints": true
     }
   ]
 }
