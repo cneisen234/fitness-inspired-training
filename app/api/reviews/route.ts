@@ -1,99 +1,43 @@
-// Review submission handler. A public visitor submits a review; we (1) drop bots
-// via a honeypot, (2) verify reCAPTCHA, (3) store it as `pending` in Postgres for
-// Ashley to approve/reject in the admin, and (4) email her a heads-up.
-//
-// Submitting a review is consent to have it published if Ashley approves it — the
-// form says so — so there's no separate consent flag.
-
+import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { reviews } from "@/lib/db/schema";
-import { buildReviewHtml, buildReviewText } from "@/lib/contactEmail";
-import { verifyRecaptcha } from "@/lib/recaptcha";
-import { sendEmail } from "@/lib/sendgrid";
+import { reviewProblems, typed } from "@/lib/details";
+import { sendReviewAlert } from "@/lib/emails";
+import { isOn } from "@/lib/features";
+import { notifyChange } from "@/lib/pilot-light";
+import { isHuman, NOT_HUMAN } from "@/lib/recaptcha";
+import { refuse } from "@/lib/refuse";
 
-type Payload = {
-  name?: string;
-  email?: string;
-  rating?: number | string;
-  duration?: string;
-  message?: string;
-  token?: string;
-  company?: string; // honeypot
-};
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function bad(error: string, status = 400) {
-  return Response.json({ ok: false, error }, { status });
-}
-
-function misconfigured() {
-  return bad("The form isn’t fully set up yet. Please try again soon.", 503);
-}
-
+/** Saves a review, waiting for Ashley to approve it in Pilot Light. */
 export async function POST(request: Request) {
-  let payload: Payload;
+  const body = await request.json().catch(() => null);
+  if (!body) return refuse(400, { message: "Something went wrong. Please try again." });
+  // Only a bot fills in the box people can't see: it's thanked, and nothing is saved.
+  if (typed(body.company)) return Response.json({ ok: true });
+
+  const review = { name: typed(body.name), email: typed(body.email), duration: typed(body.duration), message: typed(body.message), rating: Number(body.rating) };
+  const problems = reviewProblems(review);
+  if (Object.keys(problems).length) return refuse(400, { message: "Some boxes need attention.", problems });
+  if (!(await isHuman(request, body.token, "review"))) return refuse(400, { message: NOT_HUMAN, refresh: true });
+
+  const { name, email, duration, message, rating } = review;
+  let id: string;
   try {
-    payload = (await request.json()) as Payload;
-  } catch {
-    return bad("Invalid request.");
+    if (!(await isOn("reviews"))) return refuse(404, { message: "Reviews aren’t open right now." });
+    [{ id }] = await db
+      .insert(reviews)
+      // At the end of Ashley's own order.
+      .values({ name, rating, body: message, duration: duration || null, email: email || null, sort: sql`(select coalesce(max(${reviews.sort}), -1) + 1 from ${reviews})` })
+      .returning({ id: reviews.id });
+  } catch (err) {
+    console.error("[reviews] A review couldn't be saved:", err);
+    return refuse(500, { message: "Your review couldn’t be saved. Please try again in a moment." });
   }
 
-  // 1. Honeypot — pretend success so bots don't learn anything.
-  if (payload.company && payload.company.trim() !== "") {
-    return Response.json({ ok: true });
-  }
-
-  const name = payload.name?.trim();
-  const message = payload.message?.trim();
-  const email = payload.email?.trim();
-  const rating = Math.round(Number(payload.rating));
-  const duration = payload.duration?.trim() || undefined;
-
-  // 2. Validate.
-  if (!name || !message) {
-    return bad("Please add your name and a few words for your review.");
-  }
-  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
-    return bad("Please choose a star rating from 1 to 5.");
-  }
-  if (email && !EMAIL_RE.test(email)) {
-    return bad("Please enter a valid email address (or leave it blank).");
-  }
-  if (!payload.token) {
-    return bad("Missing verification token. Please refresh and try again.");
-  }
-
-  // 3. reCAPTCHA v3.
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const check = await verifyRecaptcha(payload.token, "review", ip);
-  if (!check.ok) {
-    if (check.reason === "server-misconfigured") return misconfigured();
-    return bad("We couldn’t verify that you’re human. Please try again.", 403);
-  }
-
-  // 4. Store as pending (Ashley moderates it in the admin).
-  try {
-    await db.insert(reviews).values({
-      name,
-      rating,
-      body: message,
-      duration,
-      email: email || null,
-      status: "pending",
-    });
-  } catch {
-    return bad("Something went wrong saving your review. Please try again.", 500);
-  }
-
-  // 5. Email Ashley a heads-up. A delivery failure here shouldn't lose the review
-  // (it's already stored), so we don't fail the request on a send error.
-  await sendEmail({
-    subject: `New ${rating}-star review from ${name} — awaiting approval`,
-    text: buildReviewText({ name, email, rating, duration, consent: true, message }),
-    html: buildReviewHtml({ name, email, rating, duration, consent: true, message }),
-    replyTo: email ? { email, name } : undefined,
-  }).catch(() => {});
-
+  // It's saved: trouble with either must not make it look failed.
+  await Promise.all([
+    sendReviewAlert(review),
+    notifyChange({ type: "review.submitted", ref: { table: "reviews", id }, key: `review.submitted:${id}` }).catch((err) => console.error("[reviews] Pilot Light couldn't be updated about a review:", err)),
+  ]);
   return Response.json({ ok: true });
 }

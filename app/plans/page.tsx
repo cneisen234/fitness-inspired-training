@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { asc, eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { plans } from "@/lib/db/schema";
-import { site } from "@/lib/site";
+import { Button } from "@/components/Button";
+import { accentAt, Card, Note } from "@/components/Card";
+import Icon from "@/components/Icon";
+import { PageHead, Section } from "@/components/Page";
+import Title, { BigNumber, Lit } from "@/components/Title";
+import { requireFeature } from "@/lib/features";
 import { formatCents } from "@/lib/money";
-import { PulseLine } from "@/components/PulseLine";
+import { plansForSale } from "@/lib/plans";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Training Plans",
@@ -14,138 +16,83 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-function Check() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="var(--coral)"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0, marginTop: 3 }}
-    >
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
+/** Why a checkout sent someone back here. */
+const PROBLEMS = {
+  unavailable: "That plan isn’t available right now. Please pick another or get in touch.",
+  unpaid: "We couldn’t confirm a payment. If you did pay, you’ll get an email from us. Otherwise, pick your plan and try again.",
+};
+const isProblem = (v: unknown): v is keyof typeof PROBLEMS => typeof v === "string" && Object.hasOwn(PROBLEMS, v);
 
-export default async function PlansPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
-  const active = await db
-    .select()
-    .from(plans)
-    .where(eq(plans.active, true))
-    .orderBy(asc(plans.sort), asc(plans.name));
+export default async function PlansPage({ searchParams }: PageProps<"/plans">) {
+  await requireFeature("shop");
+  const [{ error }, plans] = await Promise.all([searchParams, plansForSale()]);
 
   return (
     <>
-      {/* ===================== Hero ===================== */}
-      <section className="relative overflow-hidden dot-grid">
-        <div className="container mx-auto px-4 pt-16 pb-14 md:pt-24 md:pb-16 text-center">
-          <p className="eyebrow eyebrow-coral fade-up d-1">Training Plans</p>
-          <h1 className="mt-4 fade-up d-2 text-4xl md:text-6xl">
-            Pick your <span style={{ color: "var(--coral-deep)" }}>starting line</span>
-          </h1>
-          <p
-            className="mt-6 fade-up d-3 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
-            style={{ color: "var(--slate)" }}
-          >
-            Coaching packages built around you — in person, online through ABC Trainerize, or a
-            blend of both. Purchase below and {site.trainer} reaches out to set up your plan.
-          </p>
-          <div className="mt-10 max-w-3xl mx-auto fade-up d-4">
-            <PulseLine color="var(--coral)" height={44} draw />
+      <PageHead
+        eyebrow="Training Plans"
+        title={
+          <>
+            Pick your <Lit color="coral">starting line</Lit>
+          </>
+        }
+      >
+        Coaching packages built around you — in person, online through ABC Trainerize, or a blend of both. Purchase below and {site.trainer} reaches out to set up your plan.
+      </PageHead>
+
+      <Section>
+        {isProblem(error) && (
+          <div className="mx-auto mb-8 max-w-xl text-center">
+            <Note role="alert">{PROBLEMS[error]}</Note>
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* ===================== Plans ===================== */}
-      <section className="section pt-4" style={{ backgroundColor: "var(--cream)" }}>
-        <div className="container mx-auto px-4">
-          {error === "unavailable" && (
-            <p
-              className="max-w-xl mx-auto mb-8 text-center text-sm rounded-xl px-4 py-3"
-              style={{ backgroundColor: "var(--coral-soft)", color: "var(--coral-ink)", fontWeight: 600 }}
-              role="alert"
-            >
-              That plan isn’t available right now. Please pick another or get in touch.
+        {plans.length === 0 ? (
+          <div className="mx-auto max-w-xl text-center">
+            <div className="divider-pulse mx-auto mb-8" />
+            <Title as="h2" look="form">
+              Plans are coming soon
+            </Title>
+            <p className="mt-3 mb-8 text-lg text-slate">
+              {site.trainer} is putting together coaching packages. In the meantime, reach out and we’ll find the right way for you to train.
             </p>
-          )}
-
-          {active.length === 0 ? (
-            <div className="max-w-xl mx-auto text-center">
-              <div className="divider-pulse mx-auto" />
-              <h2 className="mt-8 text-2xl md:text-3xl">Plans are coming soon</h2>
-              <p className="mt-3 text-lg" style={{ color: "var(--slate)" }}>
-                {site.trainer} is putting together coaching packages. In the meantime, reach
-                out and we’ll find the right way for you to train.
-              </p>
-              <div className="mt-8">
-                <Link href="/contact" className="btn btn-coral">
-                  Get in touch
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto items-start">
-              {active.map((p, i) => (
-                <div
-                  key={p.id}
-                  className={`panel panel-spine accent-${["sky", "coral", "amber"][i % 3]} p-7 flex flex-col`}
-                >
-                  <h2 className="text-2xl">{p.name}</h2>
-                  {p.tagline && (
-                    <p className="mt-1 text-sm" style={{ color: "var(--stone)" }}>
-                      {p.tagline}
-                    </p>
-                  )}
-
-                  <div className="mt-5 flex items-baseline gap-1.5">
-                    <span className="wordmark text-4xl" style={{ color: "var(--charcoal)" }}>
-                      {formatCents(p.priceCents)}
-                    </span>
-                    <span className="text-sm" style={{ color: "var(--stone)" }}>
-                      one-time
-                    </span>
-                  </div>
-
-                  {p.description && (
-                    <p className="mt-4 leading-relaxed" style={{ color: "var(--slate)" }}>
-                      {p.description}
-                    </p>
-                  )}
-
-                  {p.features.length > 0 && (
-                    <ul className="mt-5 space-y-2.5 flex-1">
-                      {p.features.map((f, j) => (
-                        <li key={j} className="flex gap-2.5 text-[0.97rem]" style={{ color: "var(--charcoal)" }}>
-                          <Check />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <Link
-                    href={`/plans/checkout?plan=${p.id}`}
-                    className="btn btn-coral w-full text-lg mt-7"
-                  >
-                    Get this plan
-                  </Link>
+            <Button href="/contact">Get in touch</Button>
+          </div>
+        ) : (
+          <div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {plans.map((plan, i) => (
+              <Card key={plan.id} look="spine" accent={accentAt(i)} className="flex flex-col p-7">
+                <Title as="h2" look="card">
+                  {plan.name}
+                </Title>
+                {plan.tagline && <p className="mt-1 text-sm text-stone">{plan.tagline}</p>}
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <BigNumber look="price">{formatCents(plan.priceCents)}</BigNumber>
+                  <span className="text-sm text-stone">one-time</span>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+                {plan.description && <p className="mt-4 leading-relaxed text-slate">{plan.description}</p>}
+                {plan.features.length > 0 && (
+                  <ul className="mt-5 flex-1 space-y-2.5">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex gap-2.5 text-[0.97rem]">
+                        <span className="mt-0.75 text-coral">
+                          <Icon name="tick" size={18} line={3} />
+                        </span>
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-7">
+                  <Button kind="big" wide href={`/plans/checkout?plan=${plan.id}`} aria-label={`Get this plan: ${plan.name}`}>
+                    Get this plan
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </Section>
     </>
   );
 }

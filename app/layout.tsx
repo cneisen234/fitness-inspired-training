@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Nunito_Sans } from "next/font/google";
-import "./globals.css";
-import Navigation from "@/components/Navigation";
+import Script from "next/script";
+import { connection } from "next/server";
 import Footer from "@/components/Footer";
-import HideOnAdmin from "@/components/HideOnAdmin";
-import { site } from "@/lib/site";
+import Navigation from "@/components/Navigation";
+import { COLORS } from "@/lib/colors";
+import { getSiteNav } from "@/lib/pilot-light";
+import { RECAPTCHA_SITE_KEY } from "@/lib/recaptcha-client";
+import { navLinks, site } from "@/lib/site";
+import "./globals.css";
 
-// Nunito — rounded, warm, confident. Headings + wordmark.
 const nunito = Nunito({
   subsets: ["latin"],
   weight: ["600", "700", "800", "900"],
   variable: "--font-nunito",
 });
 
-// Nunito Sans — the highly legible body companion.
 const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   weight: ["400", "600", "700"],
@@ -36,10 +38,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2c6e9b",
+  themeColor: COLORS.skyDeep,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page is made when it's asked for: one made at deploy would keep that day's menus.
+  await connection();
+  const nav = await getSiteNav(navLinks);
   return (
     <html
       lang="en"
@@ -47,14 +52,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to content</a>
-        {/* Storefront chrome — hidden on the internal /admin console. */}
-        <HideOnAdmin>
-          <Navigation />
-        </HideOnAdmin>
+        <Navigation links={nav.links} />
         <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
-        <HideOnAdmin>
-          <Footer />
-        </HideOnAdmin>
+        <Footer columns={nav.footer} />
+        {RECAPTCHA_SITE_KEY && <Script src={`https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`} strategy="afterInteractive" />}
       </body>
     </html>
   );

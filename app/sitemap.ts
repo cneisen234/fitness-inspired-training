@@ -1,24 +1,17 @@
-// Every public page, and each published blog post. The admin, checkout and its
-// result pages are left out. Read fresh, so a new post shows up right away.
+// Every public page that's on, and each published post. Read fresh, so a new post is in it right away.
 
 import type { MetadataRoute } from "next";
-import { desc, eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { posts } from "@/lib/db/schema";
-import { site } from "@/lib/site";
+import { isOn } from "@/lib/features";
+import { getSiteNav } from "@/lib/pilot-light";
+import { publishedPosts } from "@/lib/posts";
+import { navLinks, site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const pages = ["/", "/about", "/plans", "/blog", "/reviews", "/contact"];
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const published = await db
-    .select({ slug: posts.slug, updatedAt: posts.updatedAt })
-    .from(posts)
-    .where(eq(posts.status, "published"))
-    .orderBy(desc(posts.publishedAt));
+  const [{ links }, posts] = await Promise.all([getSiteNav(navLinks), isOn("blog").then((on) => (on ? publishedPosts() : []))]);
   return [
-    ...pages.map((path) => ({ url: `${site.siteUrl}${path === "/" ? "" : path}` })),
-    ...published.map((p) => ({ url: `${site.siteUrl}/blog/${p.slug}`, lastModified: p.updatedAt })),
+    ...links.map(({ href }) => ({ url: `${site.siteUrl}${href === "/" ? "" : href}` })),
+    ...posts.map((p) => ({ url: `${site.siteUrl}/blog/${p.slug}`, lastModified: p.updatedAt })),
   ];
 }

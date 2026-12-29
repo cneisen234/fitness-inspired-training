@@ -1,116 +1,50 @@
-// Stripe webhook — the source of truth for recording purchases + firing
-// fulfillment emails. Signature-verified against STRIPE_WEBHOOK_SECRET using the
-// RAW request body. Public route, intentionally NOT under the auth proxy matcher;
-// the signature check is the gate.
-//
-// Handled events:
-//  - payment_intent.succeeded → record a purchase (idempotent) + email Ashley + buyer.
-//  - charge.refunded          → flip the matching purchase to `refunded`.
+// Stripe's messages about plan payments: the word that counts for whether a purchase is paid.
 
 import type Stripe from "stripe";
-import { eq } from "drizzle-orm";
-import { db } from "@/lib/db";
-import { purchases } from "@/lib/db/schema";
+import { sendPurchase } from "@/lib/emails";
+import { notifyChange } from "@/lib/pilot-light";
+import { markPaid, markRefunded, removeUnpaid } from "@/lib/purchases";
 import { stripe } from "@/lib/stripe";
-import { sendEmail } from "@/lib/sendgrid";
-import { formatCents } from "@/lib/money";
-import {
-  buildPurchaseAdminHtml,
-  buildPurchaseAdminText,
-  buildPurchaseCustomerHtml,
-  buildPurchaseCustomerText,
-  type PurchaseFields,
-} from "@/lib/purchaseEmail";
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!secret) return new Response("Webhook secret not configured", { status: 500 });
-  const sig = req.headers.get("stripe-signature");
-  if (!sig) return new Response("Missing signature", { status: 400 });
-
-  const body = await req.text();
+  const signature = request.headers.get("stripe-signature");
+  if (!secret) {
+    console.error("[stripe webhook] STRIPE_WEBHOOK_SECRET is not set.");
+    return new Response(null, { status: 500 });
+  }
   let event: Stripe.Event;
   try {
-    event = stripe().webhooks.constructEvent(body, sig, secret);
+    event = stripe().webhooks.constructEvent(await request.text(), signature ?? "", secret);
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "invalid";
-    return new Response(`Webhook signature verification failed: ${msg}`, { status: 400 });
+    console.error("[stripe webhook] A message Stripe didn't sign:", err);
+    return new Response(null, { status: 400 });
   }
 
   try {
-    if (event.type === "payment_intent.succeeded") {
-      await handleSucceeded(event.data.object as Stripe.PaymentIntent);
-    } else if (event.type === "charge.refunded") {
-      await handleRefunded(event.data.object as Stripe.Charge);
-    }
+    if (event.type === "payment_intent.succeeded") await onPaid(event.data.object);
+    if (event.type === "payment_intent.payment_failed" || event.type === "payment_intent.canceled") await removeUnpaid(event.data.object.id);
+    if (event.type === "charge.refunded") await onRefund(event.data.object);
   } catch (err) {
-    console.error("[stripe webhook] handler error:", err);
-    return new Response("Handler error", { status: 500 }); // Stripe retries
+    console.error("[stripe webhook] It wasn't handled, so Stripe sends it again:", err);
+    return new Response(null, { status: 500 });
   }
-
   return new Response(null, { status: 200 });
 }
 
-async function handleSucceeded(pi: Stripe.PaymentIntent) {
-  const m = pi.metadata ?? {};
-  const planName = m.planName || "Plan";
-  const planId = m.planId || null;
-  const note = m.customerNote || null;
-  const amountPaidCents = pi.amount_received || pi.amount || 0;
-  const email = pi.receipt_email || m.customerEmail || "";
-  const name = m.customerName || null;
-
-  // Idempotent: the unique PaymentIntent id means a redelivered event inserts nothing.
-  const inserted = await db
-    .insert(purchases)
-    .values({
-      stripePaymentIntentId: pi.id,
-      planId,
-      planName,
-      amountPaidCents,
-      customerName: name,
-      customerEmail: email,
-      customerNote: note,
-    })
-    .onConflictDoNothing({ target: purchases.stripePaymentIntentId })
-    .returning({ id: purchases.id });
-
-  if (inserted.length === 0) return; // already processed
-
-  const fields: PurchaseFields = {
-    planName,
-    amountCents: amountPaidCents,
-    name: name ?? undefined,
-    email,
-    note: note ?? undefined,
-  };
-
-  // A send failure must not fail the webhook — the purchase is saved.
-  await sendEmail({
-    subject: `New plan purchase: ${planName} — ${formatCents(amountPaidCents)}`,
-    text: buildPurchaseAdminText(fields),
-    html: buildPurchaseAdminHtml(fields),
-    replyTo: email ? { email, name: name ?? email } : undefined,
-  }).catch((e) => console.error("[stripe webhook] admin email failed:", e));
-
-  if (email) {
-    await sendEmail({
-      to: email,
-      subject: `Thanks for your purchase — ${planName}`,
-      text: buildPurchaseCustomerText(fields),
-      html: buildPurchaseCustomerHtml(fields),
-    }).catch((e) => console.error("[stripe webhook] customer email failed:", e));
-  }
+async function onPaid(intent: Stripe.PaymentIntent) {
+  const paid = await markPaid(intent);
+  if (!paid) return;
+  const { id, planName, amountPaidCents: amountCents, customerName: name, customerEmail: email, customerNote: goals } = paid;
+  // The purchase is saved: trouble with either must not make it look failed.
+  await Promise.all([
+    notifyChange({ type: "plan.purchased", ref: { table: "purchases", id }, key: `plan.purchased:${id}` }).catch((err) => console.error("[stripe webhook] Pilot Light couldn't be updated about a purchase:", err)),
+    sendPurchase({ planName, amountCents, name, email, goals }),
+  ]);
 }
 
-async function handleRefunded(charge: Stripe.Charge) {
-  const pi =
-    typeof charge.payment_intent === "string"
-      ? charge.payment_intent
-      : charge.payment_intent?.id;
-  if (!pi) return;
-  await db
-    .update(purchases)
-    .set({ status: "refunded" })
-    .where(eq(purchases.stripePaymentIntentId, pi));
+/** Only once all of it went back: with a part refunded, it stays paid. */
+async function onRefund({ refunded, payment_intent: intent }: Stripe.Charge) {
+  const id = typeof intent === "string" ? intent : intent?.id;
+  if (refunded && id) await markRefunded(id);
 }

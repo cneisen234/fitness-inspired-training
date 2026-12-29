@@ -1,177 +1,107 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
-import { navLinks } from '@/lib/site';
-import { EmblemBadge } from './Logo';
-import { useDialog } from './use-dialog';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { SiteNavLink } from "@/lib/pilot-light";
+import { Button, RoundButton } from "./Button";
+import { EmblemBadge } from "./Logo";
+import { useDialog } from "./use-dialog";
 
-export default function Navigation() {
+const SCROLLED_PX = 10;
+const LINK_AFTER_LINK_MS = 60;
+
+export default function Navigation({ links }: { links: SiteNavLink[] }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
-  // Subtle backdrop blur once the page is scrolled.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
+    const handleScroll = () => setScrolled(window.scrollY > SCROLLED_PX);
     handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Full-screen menu: focus trap, Escape to close, focus return, body-scroll lock.
   const overlayRef = useRef<HTMLDivElement>(null);
-  useDialog(isOpen, () => setIsOpen(false), overlayRef);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const close = () => setIsOpen(false);
+  useDialog(isOpen, close, overlayRef, toggleRef);
+
+  const here = (href: string) => (pathname === href ? "page" : undefined);
+  const bar = "block h-0.5 w-full origin-center rounded-full bg-current transition-all";
 
   return (
     <>
-      <nav
-        className="sticky top-0 z-50 transition-all"
-        style={{
-          backgroundColor: scrolled ? 'rgba(243, 248, 251, 0.88)' : 'var(--cream)',
-          backdropFilter: scrolled ? 'blur(12px)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(12px)' : 'none',
-          borderBottom: `1px solid ${scrolled ? 'rgba(44, 110, 155, 0.22)' : 'transparent'}`,
-        }}
-      >
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-18 py-3">
-            {/* Wordmark — the pulse badge + business name */}
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 group"
-              onClick={() => setIsOpen(false)}
-            >
-              <EmblemBadge size={44} className="transition-transform group-hover:-rotate-3 group-hover:scale-105" />
-              <span className="leading-none">
-                <span className="block wordmark text-xl md:text-[1.35rem]" style={{ color: 'var(--charcoal)' }}>
-                  Fitness Inspired
-                </span>
-                <span
-                  className="block text-[0.6rem] font-extrabold uppercase tracking-[0.32em] mt-0.5"
-                  style={{ color: 'var(--coral-ink)', fontFamily: 'var(--font-nunito-sans)' }}
+      <nav aria-label="Main" className={`sticky top-0 z-50 border-b transition-all ${scrolled ? "border-sky-deep/22 bg-cream/88 backdrop-blur-md" : "border-transparent bg-cream"}`}>
+        <div className="container mx-auto flex h-18 items-center justify-between px-4 py-3">
+          <Link href="/" className="group flex items-center gap-2.5" onClick={close}>
+            <EmblemBadge />
+            <span className="leading-none">
+              <span className="block font-heading text-xl leading-none font-extrabold tracking-brand md:text-[1.35rem]">Fitness Inspired</span>
+              <span className="mt-0.5 block text-[0.6rem] font-extrabold tracking-[0.32em] text-coral-ink uppercase">Training</span>
+            </span>
+          </Link>
+
+          <ul className="hidden items-center gap-1 text-sm font-bold lg:flex">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  aria-current={here(l.href)}
+                  className="relative px-3.5 py-2 whitespace-nowrap transition-colors after:absolute after:bottom-0.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full hover:opacity-70 aria-[current]:text-sky-deep aria-[current]:after:bg-coral"
                 >
-                  Training
-                </span>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden lg:block">
+            <Button kind="small" href="/contact">
+              Start Training
+            </Button>
+          </div>
+
+          <div className="lg:hidden">
+            <RoundButton look="menu" label={isOpen ? "Close menu" : "Open menu"} aria-expanded={isOpen} aria-controls="phone-menu" ref={toggleRef} onClick={() => setIsOpen(!isOpen)}>
+              <span aria-hidden="true" className="flex h-4 w-5 flex-col justify-between">
+                <span className={`${bar} ${isOpen ? "translate-y-1.75 rotate-45" : ""}`} />
+                <span className={`${bar} ${isOpen ? "opacity-0" : ""}`} />
+                <span className={`${bar} ${isOpen ? "-translate-y-1.75 -rotate-45" : ""}`} />
               </span>
-            </Link>
-
-            {/* Desktop links */}
-            <ul className="hidden md:flex items-center gap-1" style={{ fontFamily: 'var(--font-nunito-sans)' }}>
-              {navLinks.map((l) => {
-                const active = pathname === l.href;
-                return (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      aria-current={active ? 'page' : undefined}
-                      className="relative px-3.5 py-2 text-sm font-bold transition-colors hover:opacity-70"
-                      style={{ color: active ? 'var(--sky-deep)' : 'var(--charcoal)' }}
-                    >
-                      {l.label}
-                      <span
-                        className="absolute left-1/2 -translate-x-1/2 bottom-0.5 w-1.5 h-1.5 rounded-full transition-opacity"
-                        style={{ backgroundColor: 'var(--coral)', opacity: active ? 1 : 0 }}
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Right side: primary CTA (desktop) */}
-            <div className="hidden md:block">
-              <Link href="/contact" className="btn btn-coral text-sm">
-                Start Training
-              </Link>
-            </div>
-
-            {/* Hamburger — mobile only */}
-            <button
-              className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full transition-colors"
-              style={{ backgroundColor: isOpen ? 'var(--sky-deep)' : 'rgba(79, 159, 212, 0.16)' }}
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label={isOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isOpen}
-            >
-              <div className="relative w-5 h-4 flex flex-col justify-between">
-                <span
-                  className="block h-0.5 w-full transition-all origin-center rounded-full"
-                  style={{
-                    backgroundColor: isOpen ? 'var(--bone)' : 'var(--charcoal)',
-                    transform: isOpen ? 'rotate(45deg) translate(4px, 5px)' : 'none',
-                  }}
-                />
-                <span
-                  className="block h-0.5 w-full transition-all rounded-full"
-                  style={{ backgroundColor: isOpen ? 'var(--bone)' : 'var(--charcoal)', opacity: isOpen ? 0 : 1 }}
-                />
-                <span
-                  className="block h-0.5 w-full transition-all origin-center rounded-full"
-                  style={{
-                    backgroundColor: isOpen ? 'var(--bone)' : 'var(--charcoal)',
-                    transform: isOpen ? 'rotate(-45deg) translate(4px, -5px)' : 'none',
-                  }}
-                />
-              </div>
-            </button>
+            </RoundButton>
           </div>
         </div>
       </nav>
 
-      {/* Full-screen mobile overlay */}
       <div
+        id="phone-menu"
         ref={overlayRef}
-        inert={!isOpen || undefined}
-        className={`nav-overlay md:hidden fixed inset-0 z-40 transition-all duration-300 ${
-          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        style={{ backgroundColor: 'var(--ink)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        inert={!isOpen}
+        className={`nav-overlay fixed inset-0 z-40 bg-ink transition-all duration-300 lg:hidden ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
-        {/* Ambient glow */}
-        <div
-          className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-30 blur-3xl pointer-events-none"
-          style={{ background: 'radial-gradient(circle, var(--sky) 0%, transparent 70%)', transform: 'translate(30%, -30%)' }}
-        />
-        <div
-          className="absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full opacity-25 blur-3xl pointer-events-none"
-          style={{ background: 'radial-gradient(circle, var(--coral) 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }}
-        />
+        <div className="glow glow-top bg-radial from-sky to-transparent to-70% opacity-30" />
+        <div className="glow glow-bottom bg-radial from-coral to-transparent to-70% opacity-25" />
 
-        <div className="relative h-full flex flex-col pt-24 pb-10 px-8">
-          <nav className="flex-1 flex flex-col justify-center">
-            <ul className="space-y-1">
-              {navLinks.map((l, idx) => {
-                const active = pathname === l.href;
-                return (
-                  <li
-                    key={l.href}
-                    className={isOpen ? 'fade-up' : ''}
-                    style={{ animationDelay: `${idx * 60}ms` }}
-                  >
-                    <Link href={l.href} onClick={() => setIsOpen(false)} aria-current={active ? 'page' : undefined} className="group flex items-baseline py-2.5">
-                      <span
-                        className="wordmark text-4xl transition-colors"
-                        style={{ color: active ? 'var(--coral)' : 'var(--bone)' }}
-                      >
-                        {l.label}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          {/* CTA at the bottom of the overlay */}
-          <div className="pt-8" style={{ borderTop: '1px solid rgba(234, 242, 248, 0.2)' }}>
-            <p className="text-sm mb-4" style={{ color: 'rgba(234, 242, 248, 0.7)' }}>
-              Ready to get started?
-            </p>
-            <Link href="/contact" onClick={() => setIsOpen(false)} className="btn btn-coral w-full text-lg">
+        <div className="relative flex h-full flex-col overflow-y-auto px-8 pt-24 pb-10">
+          <ul className="flex flex-1 flex-col justify-center space-y-1">
+            {links.map((l, i) => (
+              <li key={l.href} className={isOpen ? "fade-up" : ""} style={{ animationDelay: `${i * LINK_AFTER_LINK_MS}ms` }}>
+                <Link href={l.href} onClick={close} aria-current={here(l.href)} className="block py-2.5 font-heading text-4xl leading-none font-extrabold tracking-brand text-bone transition-colors aria-[current]:text-coral">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="border-t border-bone/20 pt-8">
+            <p className="mb-4 text-sm text-bone/70">Ready to get started?</p>
+            <Button kind="big" wide href="/contact" onClick={close}>
               Start Training
-            </Link>
+            </Button>
           </div>
         </div>
       </div>

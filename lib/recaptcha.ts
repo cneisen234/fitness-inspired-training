@@ -1,43 +1,36 @@
-// Shared Google reCAPTCHA v3 verification. Used by the contact + review endpoints.
-// The SECRET key is server-only; the token comes from the browser (grecaptcha).
+// Google reCAPTCHA v3 on the server: a real token, for this action, from someone who scores like a person. Without a key
+// (a computer it isn't set up on) everything is let through.
 
 import "server-only";
+import { SECOND } from "@/lib/dates";
 
-const MIN_SCORE = Number(process.env.RECAPTCHA_MIN_SCORE ?? "0.5");
+/** Google scores from 0 (a robot) to 1. */
+const LIKELY_A_PERSON = 0.5;
 
-type Result =
-  | { ok: true }
-  | { ok: false; reason: "server-misconfigured" | "failed" | "bad-action" | "low-score" };
+export const NOT_HUMAN = "Couldn’t verify you’re human. Please refresh and try again.";
 
-export async function verifyRecaptcha(
-  token: string,
-  expectedAction: string,
-  ip?: string,
-): Promise<Result> {
+export async function isHuman(request: Request, token: unknown, action: string): Promise<boolean> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
-  if (!secret) return { ok: false, reason: "server-misconfigured" };
+  if (!secret) return true;
+  if (typeof token !== "string" || !token) return false;
 
+  const minScore = Number(process.env.RECAPTCHA_MIN_SCORE ?? LIKELY_A_PERSON);
   const body = new URLSearchParams({ secret, response: token });
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
   if (ip) body.set("remoteip", ip);
 
-  const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  const data = (await res.json()) as {
-    success: boolean;
-    score?: number;
-    action?: string;
-    "error-codes"?: string[];
-  };
-
-  if (!data.success) return { ok: false, reason: "failed" };
-  if (data.action && data.action !== expectedAction) {
-    return { ok: false, reason: "bad-action" };
+  let data: { success: boolean; score?: number; action?: string };
+  try {
+    const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(10 * SECOND),
+    });
+    data = (await res.json()) as typeof data;
+  } catch (err) {
+    console.error("[recaptcha] Google couldn't be reached:", err);
+    return false;
   }
-  if (typeof data.score === "number" && data.score < MIN_SCORE) {
-    return { ok: false, reason: "low-score" };
-  }
-  return { ok: true };
+  return data.success && (data.action ?? action) === action && (data.score ?? 1) >= minScore;
 }

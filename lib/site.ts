@@ -1,39 +1,26 @@
-// ---------------------------------------------------------------------------
-// Fitness Inspired Training — single source of truth.
-//
-// Every business fact the site renders lives here — transcribed from the
-// discovery call with Ashley (the owner/trainer) and her logo.
-//
-// Honesty rule: we do NOT publish numbers or claims we can't back up. Ashley
-// gave us her years of experience and how she actually trains people; that's
-// what we lean on. Real client reviews land in `testimonials` as they come in.
-// ---------------------------------------------------------------------------
+// Every fact about the business, from the call with Ashley and her logo. No numbers or claims that can't be backed up.
+
+import type { SiteNavLink } from "@/lib/pilot-light";
 
 export const site = {
   name: "Fitness Inspired Training",
-  // Her live address (linked from Kindling Digital's portfolio). The sitemap, robots file and share links use it.
   siteUrl: "https://www.fitnessinspiredpersonaltraining.com",
-  // "Personal Training" descriptor from her logo lockup.
-  descriptor: "Personal Training",
-  // The trainer, in her own framing from the call.
+  // Ashley is in Buffalo, Wyoming.
+  timeZone: "America/Denver",
   trainer: "Ashley",
-  // From her logo: EST. 2018 (2018 → 2026 = 8 years, matching "over the last eight years").
+  // "EST. 2018" on her logo, and "over the last eight years" in the call.
   established: 2018,
   yearsExperience: 8,
 
-  // Her actual motto — straight off her logo. This is the brand voice.
+  // From her logo.
   tagline: "You do not find will power, you create it.",
-  // One-sentence positioning for hero + meta description.
   intro:
     "Personalized strength and fitness coaching — in person or online — built around your goals, your schedule, and how your body actually moves.",
-  // A warmer paragraph for the homepage welcome + about teaser.
   blurb:
     "I'm Ashley, and I've spent the better part of a decade helping people get stronger, move better, and finally reach the goals they couldn't crack on their own. No cookie-cutter programs — every plan is built around you, whether we're training together in person or dialing it in from wherever life takes you.",
 } as const;
 
-// ---- How Ashley trains ------------------------------------------------------
-// Straight from the call: in-person for anyone (especially newer lifters), online
-// for experienced clients / travelers via ABC Trainerize, and a hybrid mix of both.
+// From the call: in person for anyone, online through ABC Trainerize for experienced clients and travelers, or both.
 export type Service = {
   key: string;
   name: string;
@@ -41,8 +28,6 @@ export type Service = {
   description: string;
   points: string[];
   accent: "sky" | "coral" | "amber";
-  icon: "dumbbell" | "device" | "blend";
-  featured?: boolean;
 };
 
 export const services: Service[] = [
@@ -58,8 +43,6 @@ export const services: Service[] = [
       "Great for building a strong foundation",
     ],
     accent: "coral",
-    icon: "dumbbell",
-    featured: true,
   },
   {
     key: "online",
@@ -73,7 +56,6 @@ export const services: Service[] = [
       "Perfect for travel and busy schedules",
     ],
     accent: "sky",
-    icon: "device",
   },
   {
     key: "hybrid",
@@ -87,12 +69,10 @@ export const services: Service[] = [
       "Stay accountable between sessions",
     ],
     accent: "amber",
-    icon: "blend",
   },
 ];
 
-// ---- What Ashley's coaching is built on ------------------------------------
-export const values: { title: string; body: string; icon: 'target' | 'medal' | 'check' | 'heart' }[] = [
+export const values: { title: string; body: string; icon: "target" | "medal" | "check" | "heart" }[] = [
   {
     title: "Built Around You",
     body: "No two people get the same plan. Your program is shaped by your goals, your experience, and how your body actually moves.",
@@ -115,11 +95,7 @@ export const values: { title: string; body: string; icon: 'target' | 'medal' | '
   },
 ];
 
-// ---- Credentials ------------------------------------------------------------
-// Transcribed directly off Ashley's two NCSF certificates (the scanned PDFs she
-// sent, stored as webp in /public/photos). Every value below is printed on the
-// certificate itself — nothing here is inferred or rounded up beyond the
-// display month shown next to each exact date in the source comment.
+// Every value is printed on the certificate itself.
 export type Certification = {
   key: string;
   title: string; // the credential, short label
@@ -163,25 +139,18 @@ export const certifications: Certification[] = [
   },
 ];
 
-// ---- Quick proof points for the hero band ----------------------------------
-// Only claims we can stand behind — no invented client counts.
 export const stats: { value: string; label: string }[] = [
   { value: "8+", label: "Years coaching" },
   { value: "1:1", label: "Every program personal" },
   { value: "2", label: "Ways to train — in person or online" },
 ];
 
-// ---- Testimonials -----------------------------------------------------------
-// Client reviews now live in Postgres: submitted through the reviews page, moderated
-// in the admin, and rendered from `lib/reviews.ts` (getApprovedReviews). The homepage
-// and /reviews page read approved reviews live; nothing is hard-coded here.
-
-// Convenience for links used across nav + footer.
-export const navLinks = [
+// `addon`: the Pilot Light add-on behind the page. While it's off, the link isn't shown.
+export const navLinks: SiteNavLink[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
-  { href: "/plans", label: "Plans" },
-  { href: "/blog", label: "Blog" },
-  { href: "/reviews", label: "Reviews" },
+  { href: "/plans", label: "Plans", addon: "ecommerce" },
+  { href: "/blog", label: "Blog", addon: "cms" },
+  { href: "/reviews", label: "Reviews", addon: "reviews" },
   { href: "/contact", label: "Contact" },
-] as const;
+];

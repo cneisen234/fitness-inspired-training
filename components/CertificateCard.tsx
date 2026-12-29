@@ -3,13 +3,14 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { Icon } from "@/components/Icons";
-import { useDialog } from "@/components/use-dialog";
 import type { Certification } from "@/lib/site";
+import { Button, RoundButton } from "./Button";
+import { Card } from "./Card";
+import Icon, { IconTile } from "./Icon";
+import Title from "./Title";
+import { useDialog } from "./use-dialog";
 
-// A single credential: a framed preview of the real certificate plus the facts
-// printed on it. Clicking the preview (or "View certificate") opens a branded
-// lightbox with the full scan — no hosted portal, no JS alert.
+/** One of her certificates, with the facts printed on it. Pressed, the whole scan opens over the page. */
 export function CertificateCard({ cert }: { cert: Certification }) {
   const [open, setOpen] = useState(false);
 
@@ -20,7 +21,7 @@ export function CertificateCard({ cert }: { cert: Certification }) {
   ];
 
   return (
-    <article className={`card-hard accent-${cert.accent} p-5 md:p-6 flex flex-col`}>
+    <Card as="article" look="hard" accent={cert.accent} className="flex flex-col p-5 md:p-6">
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -37,21 +38,18 @@ export function CertificateCard({ cert }: { cert: Certification }) {
           />
         </span>
         <span className="cert-thumb-hint" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.3-4.3M11 8v6M8 11h6" />
-          </svg>
+          <Icon name="zoom" size={15} line={2} />
           View certificate
         </span>
       </button>
 
       <div className="mt-5 flex items-start gap-3">
-        <span className={`cert-badge cert-badge-${cert.accent}`} aria-hidden="true">
-          <Icon name={cert.icon} size={22} />
-        </span>
+        <IconTile name={cert.icon} coral={cert.accent === "coral"} />
         <div>
-          <h3 className="text-xl md:text-2xl leading-tight">{cert.title}</h3>
-          <p className="mt-1 text-sm" style={{ color: "var(--stone)" }}>
+          <Title as="h3" look="certificate">
+            {cert.title}
+          </Title>
+          <p className="mt-1 text-sm text-stone">
             {cert.issuer} ({cert.issuerShort})
           </p>
         </div>
@@ -66,23 +64,19 @@ export function CertificateCard({ cert }: { cert: Certification }) {
         ))}
       </dl>
 
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="btn btn-outline mt-6 self-start"
-        style={{ fontSize: "0.95rem", padding: "0.55rem 1.3rem" }}
-      >
-        View certificate
-      </button>
+      <div className="mt-6">
+        <Button look="outline" kind="compact" onClick={() => setOpen(true)} aria-label={`View certificate: ${cert.title}`}>
+          View certificate
+        </Button>
+      </div>
 
       {open && <Lightbox cert={cert} onClose={() => setOpen(false)} />}
-    </article>
+    </Card>
   );
 }
 
 function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  // Focus trap, Escape to close, focus return to the trigger, body-scroll lock.
   useDialog(true, onClose, dialogRef);
 
   return createPortal(
@@ -95,16 +89,9 @@ function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void 
       onClick={onClose}
     >
       <div className="cert-lightbox-inner" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className="cert-lightbox-close"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+        <RoundButton look="close" label="Close" onClick={onClose}>
+          <Icon name="close" size={20} line={2.2} />
+        </RoundButton>
 
         <Image
           src={cert.image}
@@ -119,15 +106,9 @@ function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void 
           <p>
             {cert.title} · {cert.issuerShort}
           </p>
-          <a
-            href={cert.image}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-blue"
-            style={{ fontSize: "0.9rem", padding: "0.5rem 1.2rem" }}
-          >
+          <Button look="blue" kind="tiny" href={cert.image}>
             Open full image
-          </a>
+          </Button>
         </div>
       </div>
     </div>,

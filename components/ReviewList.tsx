@@ -1,43 +1,26 @@
-import type { PublicReview } from '@/lib/reviews';
-import { StarIcon } from './Icons';
+import { MOST_STARS } from "@/lib/details";
+import type { PublicReview } from "@/lib/reviews";
+import { accentAt, Card } from "./Card";
+import Icon from "./Icon";
 
-// Presentational grid of approved reviews. Shared by the homepage and the
-// reviews page so both render identically.
 export default function ReviewList({ reviews }: { reviews: PublicReview[] }) {
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      {reviews.map((t, i) => (
-        <figure
-          key={t.id}
-          className={`panel panel-spine accent-${['sky', 'coral', 'amber'][i % 3]} p-7 flex flex-col`}
-        >
-          <div className="flex items-center gap-1">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <span
-                key={n}
-                style={{ color: n <= t.rating ? 'var(--amber)' : 'var(--border)', lineHeight: 0 }}
-              >
-                <StarIcon size={16} />
+      {reviews.map((review, i) => (
+        <Card key={review.id} as="figure" look="spine" accent={accentAt(i)} className="flex flex-col p-7">
+          <div role="img" aria-label={`${review.rating} out of ${MOST_STARS} stars`} className="flex items-center gap-1">
+            {Array.from({ length: MOST_STARS }, (_, star) => (
+              <span key={star} className={star < review.rating ? "text-amber" : "text-border"}>
+                <Icon name="star" size={16} />
               </span>
             ))}
           </div>
-          <blockquote
-            className="mt-4 text-[0.98rem] leading-relaxed flex-1"
-            style={{ color: 'var(--charcoal)' }}
-          >
-            &ldquo;{t.body}&rdquo;
-          </blockquote>
-          <figcaption className="mt-5 pt-4" style={{ borderTop: '1px solid var(--border)' }}>
-            <span className="font-extrabold text-sm block" style={{ color: 'var(--charcoal)' }}>
-              {t.name}
-            </span>
-            {t.duration && (
-              <span className="text-xs" style={{ color: 'var(--stone)' }}>
-                {t.duration}
-              </span>
-            )}
+          <blockquote className="mt-4 flex-1 text-[0.98rem] leading-relaxed">&ldquo;{review.body}&rdquo;</blockquote>
+          <figcaption className="mt-5 border-t border-border pt-4">
+            <span className="block text-sm font-extrabold">{review.name}</span>
+            {review.duration && <span className="text-xs text-stone">{review.duration}</span>}
           </figcaption>
-        </figure>
+        </Card>
       ))}
     </div>
   );

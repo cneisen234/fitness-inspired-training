@@ -1,254 +1,177 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import { site, services, values, stats } from '@/lib/site';
-import { PulseLine } from '@/components/PulseLine';
-import { Emblem } from '@/components/Logo';
-import { Icon, StarIcon } from '@/components/Icons';
-import ReviewList from '@/components/ReviewList';
-import { getApprovedReviews } from '@/lib/reviews';
+import { Button, ButtonRow, TextLink } from "@/components/Button";
+import { accentAt, Card, Chip } from "@/components/Card";
+import Icon, { IconTile } from "@/components/Icon";
+import { Emblem } from "@/components/Logo";
+import { EndBand, Section, SectionHead } from "@/components/Page";
+import PhotoFrame from "@/components/PhotoFrame";
+import { PulseLine } from "@/components/PulseLine";
+import ReviewList from "@/components/ReviewList";
+import Title, { BigNumber, Lit } from "@/components/Title";
+import { isOn } from "@/lib/features";
+import { getApprovedReviews } from "@/lib/reviews";
+import { type Service, services, site, stats, values } from "@/lib/site";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+const TAGLINES: Record<Service["accent"], string> = { sky: "text-sky-deep", coral: "text-coral-ink", amber: "text-amber-ink" };
+const STATS_FROM_S = 0.5;
+const STAT_AFTER_STAT_S = 0.08;
 
 export default async function Home() {
-  const testimonials = await getApprovedReviews(3);
+  const [reviews, hasReviews] = await Promise.all([getApprovedReviews(3), isOn("reviews")]);
   return (
     <>
-      {/* ===================== Hero ===================== */}
-      <section className="relative overflow-hidden dot-grid">
-        {/* Faint fist-emblem watermark */}
-        <Emblem
-          width={520}
-          color="var(--sky)"
-          className="pointer-events-none select-none hidden md:block"
-          style={{ position: 'absolute', top: '14%', right: '-90px', opacity: 0.07 }}
-        />
-        <div className="container mx-auto px-4 pt-16 pb-20 md:pt-24 md:pb-28 relative">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="chip chip-coral fade-up d-1">
-              <span className="chip-dot" /> Est. {site.established} · {site.yearsExperience}+ years coaching
-            </span>
-
-            <h1 className="mt-6 fade-up d-2 text-[2.6rem] leading-[1.02] sm:text-6xl md:text-7xl">
-              Get stronger.
-              <br />
-              <span style={{ color: 'var(--sky-deep)' }}>Move better.</span>{' '}
-              <span style={{ color: 'var(--coral-deep)' }}>Feel it.</span>
-            </h1>
-
-            <p className="mt-6 fade-up d-3 text-lg md:text-xl leading-relaxed mx-auto max-w-2xl" style={{ color: 'var(--slate)' }}>
-              {site.intro}
-            </p>
-
-            <div className="mt-9 fade-up d-4 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/contact" className="btn btn-coral text-lg">
-                Start Training
-              </Link>
-              <Link href="/about" className="btn btn-outline text-lg">
-                Meet Ashley
-              </Link>
+      <section className="dot-grid relative overflow-hidden">
+        <div className="pointer-events-none absolute top-[14%] -right-22.5 opacity-7">
+          <Emblem width={520} color="var(--sky)" />
+        </div>
+        <div className="relative container mx-auto px-4 pt-16 pb-20 md:pt-24 md:pb-28">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="fade-up d-1">
+              <Chip accent="coral" dot>
+                Est. {site.established} · {site.yearsExperience}+ years coaching
+              </Chip>
+            </div>
+            <div className="fade-up d-2 mt-6">
+              <Title as="h1" look="home">
+                Get stronger.
+                <br />
+                <Lit color="sky">Move better.</Lit> <Lit color="coral">Feel it.</Lit>
+              </Title>
+            </div>
+            <p className="fade-up d-3 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate md:text-xl">{site.intro}</p>
+            <div className="fade-up d-4 mt-9">
+              <ButtonRow>
+                <Button kind="big" href="/contact">
+                  Start Training
+                </Button>
+                <Button look="outline" kind="big" href="/about">
+                  Meet Ashley
+                </Button>
+              </ButtonRow>
             </div>
           </div>
-
-          {/* Signature heartbeat under the hero */}
-          <div className="mt-14 max-w-4xl mx-auto fade-up d-5">
-            <PulseLine color="var(--coral)" height={54} draw strokeWidth={3} />
+          <div className="fade-up d-5 mx-auto mt-14 max-w-4xl">
+            <PulseLine color="var(--coral)" height={54} draw />
           </div>
-
-          {/* Her motto */}
-          <p
-            className="mt-6 text-center text-lg md:text-xl fade-up d-5"
-            style={{ color: 'var(--sky-deep)', fontStyle: 'italic', fontWeight: 700 }}
-          >
-            &ldquo;{site.tagline}&rdquo;
-          </p>
-
-          {/* Stat band */}
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <p className="fade-up d-5 mt-6 text-center text-lg font-bold text-sky-deep italic md:text-xl">&ldquo;{site.tagline}&rdquo;</p>
+          <div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
             {stats.map((s, i) => (
-              <div
-                key={s.label}
-                className={`panel panel-spine accent-${['sky', 'coral', 'amber'][i]} px-6 py-5 text-center fade-up`}
-                style={{ animationDelay: `${0.5 + i * 0.08}s` }}
-              >
-                <div className="text-4xl wordmark" style={{ color: 'var(--sky-deep)' }}>{s.value}</div>
-                <div className="mt-1 text-sm font-semibold" style={{ color: 'var(--stone)' }}>{s.label}</div>
-              </div>
+              <Card key={s.label} look="spine" accent={accentAt(i)} className="fade-up flex flex-col px-6 py-5 text-center" style={{ animationDelay: `${STATS_FROM_S + i * STAT_AFTER_STAT_S}s` }}>
+                <BigNumber look="stat" className="text-sky-deep">
+                  {s.value}
+                </BigNumber>
+                <span className="mt-1 text-sm font-semibold text-stone">{s.label}</span>
+              </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===================== How I train ===================== */}
-      <section className="section" style={{ backgroundColor: 'var(--paper)' }}>
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="eyebrow">How we&apos;ll work together</p>
-            <h2 className="mt-3 text-3xl md:text-5xl">Coaching that fits your life</h2>
-            <div className="divider-pulse divider-pulse-on-paper mx-auto mt-6" />
-            <p className="mt-6 text-lg" style={{ color: 'var(--slate)' }}>
-              Train with me in person, follow a custom program from anywhere, or mix the two. Every option is built around you.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {services.map((svc) => {
-              const deep = svc.accent === 'amber' ? 'amber-ink' : svc.accent === 'coral' ? 'coral-ink' : 'sky-deep'; // the -ink shades: small text at 4.5:1
-              return (
-                <div key={svc.key} className={`panel accent-${svc.accent} p-7 flex flex-col`}>
-
-                  <h3 className="mt-5 text-2xl">{svc.name}</h3>
-                  <p className="mt-1 text-sm font-bold" style={{ color: `var(--${deep})` }}>
-                    {svc.tagline}
-                  </p>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed" style={{ color: 'var(--slate)' }}>
-                    {svc.description}
-                  </p>
-
-                  <ul className="mt-5 space-y-2.5">
-                    {svc.points.map((p) => (
-                      <li key={p} className="flex items-start gap-2.5 text-sm" style={{ color: 'var(--charcoal)' }}>
-                        <span className="mt-0.5 shrink-0" style={{ color: 'var(--coral)' }}>
-                          <Icon name="check" size={18} />
-                        </span>
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-auto pt-6">
-                    <Link
-                      href="/contact"
-                      className="text-sm font-extrabold inline-flex items-center gap-1.5 transition-all hover:gap-2.5"
-                      style={{ color: 'var(--sky-deep)', fontFamily: 'var(--font-nunito)' }}
-                    >
-                      Ask about this <span aria-hidden="true">→</span>
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      <Section ground="paper">
+        <SectionHead eyebrow="How we'll work together" title="Coaching that fits your life">
+          <p className="mt-6 text-lg text-slate">Train with me in person, follow a custom program from anywhere, or mix the two. Every option is built around you.</p>
+        </SectionHead>
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {services.map((service) => (
+            <Card key={service.key} look="panel" accent={service.accent} className="flex flex-col p-7">
+              <div className="mt-5">
+                <Title as="h3" look="card">
+                  {service.name}
+                </Title>
+              </div>
+              <p className={`mt-1 text-sm font-bold ${TAGLINES[service.accent]}`}>{service.tagline}</p>
+              <p className="mt-3 text-[0.95rem] leading-relaxed text-slate">{service.description}</p>
+              <ul className="mt-5 space-y-2.5">
+                {service.points.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-sm">
+                    <span className="mt-0.5 text-coral">
+                      <Icon name="check" size={18} />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-6">
+                <TextLink look="more" href="/contact">
+                  Ask about this <span aria-hidden="true">→</span>
+                </TextLink>
+              </div>
+            </Card>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ===================== Meet Ashley teaser ===================== */}
-      <section className="section" style={{ backgroundColor: 'var(--cream)' }}>
-        <div className="container mx-auto px-4">
-          <div className="grid gap-12 md:grid-cols-2 items-center">
-            {/* Ashley */}
-            <div className="order-2 md:order-1">
-              <div
-                className="relative rounded-3xl overflow-hidden"
-                style={{ aspectRatio: '4 / 5', border: '2px solid var(--border)' }}
-              >
-                <Image
-                  src="/Ashley.webp"
-                  alt="Ashley, personal trainer and owner of Fitness Inspired Training"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                  loading="eager"
-                />
-                <span className="chip chip-amber absolute left-4 bottom-4">
-                  <StarIcon size={14} /> {site.yearsExperience}+ years coaching
-                </span>
-              </div>
-            </div>
-
-            <div className="order-1 md:order-2">
-              <p className="eyebrow eyebrow-coral">Meet your coach</p>
-              <h2 className="mt-3 text-3xl md:text-5xl">Hi, I&apos;m Ashley.</h2>
-              <div className="divider-pulse mt-6" />
-              <p className="mt-6 text-lg leading-relaxed" style={{ color: 'var(--slate)' }}>
-                {site.blurb}
-              </p>
-              <div className="mt-8">
-                <Link href="/about" className="btn btn-blue">
-                  My approach
-                </Link>
-              </div>
+      <Section>
+        <div className="grid items-center gap-12 md:grid-cols-2">
+          <div className="order-2 md:order-1">
+            <PhotoFrame src="/Ashley.webp" alt="Ashley, personal trainer and owner of Fitness Inspired Training" shape="portrait" sizes="(max-width: 768px) 100vw, 50vw">
+              <Chip accent="amber">
+                <Icon name="star" size={14} /> {site.yearsExperience}+ years coaching
+              </Chip>
+            </PhotoFrame>
+          </div>
+          <div className="order-1 md:order-2">
+            <SectionHead left eyebrow="Meet your coach" color="coral" title="Hi, I'm Ashley." />
+            <p className="mt-6 text-lg leading-relaxed text-slate">{site.blurb}</p>
+            <div className="mt-8">
+              <Button look="blue" href="/about">
+                My approach
+              </Button>
             </div>
           </div>
         </div>
-      </section>
+      </Section>
 
-      {/* ===================== Values ===================== */}
-      <section className="section" style={{ backgroundColor: 'var(--paper)' }}>
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="eyebrow">What my coaching is built on</p>
-            <div className="divider-pulse divider-pulse-on-paper mx-auto mt-6" />
-          </div>
-
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v, i) => (
-              <div key={v.title} className={`card-hard accent-${['sky', 'coral', 'amber', 'deep'][i]} p-6`}>
-                <span
-                  className="w-11 h-11 rounded-xl flex items-center justify-center"
-                  style={{ color: 'var(--sky-deep)', backgroundColor: 'var(--sky-soft)' }}
-                >
-                  <Icon name={v.icon} size={22} />
-                </span>
-                <h3 className="mt-4 text-xl">{v.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--slate)' }}>
-                  {v.body}
-                </p>
+      <Section ground="paper">
+        <SectionHead eyebrow="What my coaching is built on" />
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {values.map((value, i) => (
+            <Card key={value.title} look="hard" accent={accentAt(i, 4)} className="p-6">
+              <IconTile name={value.icon} />
+              <div className="mt-4">
+                <Title as="h3" look="small">
+                  {value.title}
+                </Title>
               </div>
-            ))}
-          </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate">{value.body}</p>
+            </Card>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ===================== Testimonials ===================== */}
-      <section className="section" style={{ backgroundColor: 'var(--cream)' }}>
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="eyebrow">In their words</p>
-            <h2 className="mt-3 text-3xl md:text-5xl">Real people, real progress</h2>
-            <div className="divider-pulse mx-auto mt-6" />
-          </div>
-
-          {testimonials.length > 0 && (
+      {hasReviews && (
+        <Section>
+          <SectionHead eyebrow="In their words" title="Real people, real progress" />
+          {reviews.length > 0 && (
             <div className="mt-12">
-              <ReviewList reviews={testimonials} />
+              <ReviewList reviews={reviews} />
             </div>
           )}
-
-          {/* Invite clients to leave their own review */}
           <div className="mt-10 text-center">
-            <p className="text-lg font-bold" style={{ color: 'var(--charcoal)' }}>
-              Trained with Ashley?
-            </p>
-            <p className="mt-1 mb-5 text-sm" style={{ color: 'var(--slate)' }}>
-              Share your experience — it helps others take the first step.
-            </p>
-            <Link href="/reviews" className="btn btn-coral">
-              Leave a review
-            </Link>
+            <p className="text-lg font-bold">Trained with Ashley?</p>
+            <p className="mt-1 mb-5 text-sm text-slate">Share your experience — it helps others take the first step.</p>
+            <Button href="/reviews">Leave a review</Button>
           </div>
-        </div>
-      </section>
+        </Section>
+      )}
 
-      {/* ===================== CTA band ===================== */}
-      <section className="relative overflow-hidden lanes-dark" style={{ backgroundColor: 'var(--sky-deep)' }}>
-        <div className="container mx-auto px-4 py-20 text-center relative">
-          <Emblem width={96} color="#fff" className="mx-auto" />
-          <h2 className="mt-6 text-3xl md:text-5xl" style={{ color: '#fff' }}>
-            Ready to start?
-          </h2>
-          <p className="mt-4 text-lg max-w-xl mx-auto" style={{ color: 'var(--bone)' }}>
-            Tell me a little about your goals and how you&apos;d like to train. Let&apos;s build a plan that&apos;s actually yours.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact" className="btn btn-light text-lg">
+      <EndBand
+        look="start"
+        title="Ready to start?"
+        buttons={
+          <ButtonRow>
+            <Button look="light" kind="big" href="/contact">
               Start Training
-            </Link>
-            <Link href="/about" className="btn btn-outline-light text-lg">
+            </Button>
+            <Button look="outlineLight" kind="big" href="/about">
               Learn more
-            </Link>
-          </div>
-        </div>
-      </section>
+            </Button>
+          </ButtonRow>
+        }
+      >
+        Tell me a little about your goals and how you&apos;d like to train. Let&apos;s build a plan that&apos;s actually yours.
+      </EndBand>
     </>
   );
 }

@@ -29,6 +29,20 @@
       "when": 1789733931623,
       "tag": "0003_fearless_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798374690570,
+      "tag": "0004_plans_on_by_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798568338621,
+      "tag": "0005_purchase_pending",
+      "breakpoints": true
     }
   ]
 }

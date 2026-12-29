@@ -1,15 +1,7 @@
 @import "tailwindcss";
 
-/* ===========================================================================
-   Fitness Inspired Training — design tokens: the "Blue Hour Energy" palette.
-   Ashley gave us one anchor — light blue — and asked us to build the rest.
-   So: a fresh sky blue leads (calm, capable, trustworthy), a deep blue grounds
-   it (headings, dark bands), and a warm coral supplies the ENERGY — the "go"
-   color on every call to action, the pulse in the heartbeat mark. Amber is the
-   little highlight (stars, streaks), all sitting on a cool, clean off-white.
-   Feel: energetic, personal, modern — a coach who's in it with you, not a
-   chrome-and-mirrors chain gym.
-   =========================================================================== */
+/* "Blue Hour Energy". Ashley's one wish was light blue, so sky leads, and a deep blue carries headings and dark bands.
+   Coral is the energy: every call to action and the pulse in the heartbeat. Amber only for stars and small highlights. */
 
 :root {
   /* Sky blue — the primary. Her color. Calm, clean, capable. */
@@ -25,7 +17,6 @@
 
   /* Amber — the highlight. Streaks, stars, small pops. Used sparingly. */
   --amber: #f2b84b;
-  --amber-deep: #d9992c;
   --amber-ink: #7d5f12;     /* dark amber for text on light/soft washes — WCAG AA */
   --amber-soft: #fbebcb;
 
@@ -40,27 +31,68 @@
   --field-border: #859098;  /* form field outlines: --stone thinned just to 3:1 on cream, so a field reads as a field */
   --ink: #16222c;           /* deepest navy-black — footer + dark bands */
 
+  /* The big step numbers: sky, coral and amber a shade deeper, for 3:1 on white. */
+  --sky-number: #4d9ace;
+  --coral-number: #e67057;
+  --amber-number: #c18827;
+
   --background: var(--cream);
   --foreground: var(--charcoal);
+
+  /* The rest of the look Pilot Light wears (docs/site-conventions.md there). Nothing here uses some of these: keep them. */
+  --surface: var(--paper);
+  --muted-foreground: var(--slate);
+  --brand: var(--sky);
+  --brand-foreground: var(--ink);
+  --brand-soft: var(--sky-soft);
+  --brand-soft-foreground: var(--sky-deep);
+  --font-body: var(--font-nunito-sans);
+  --font-heading: var(--font-nunito);
+  --outline: var(--charcoal);
+  --outline-width: 2px;
+  --radius: 16px;
+  --radius-field: 12px;
+  --radius-button: 10px;
+  --shadow: 3px 3px 0 var(--charcoal);
+  --shadow-button: 2px 2px 0 var(--charcoal);
+  --shadow-badge: 2px 2px 0 var(--ink);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  /* next/font families wired up in layout.tsx */
-  --font-heading: var(--font-nunito);       /* Nunito — rounded, friendly, bold */
-  --font-body: var(--font-nunito-sans);     /* Nunito Sans — legible body */
+  --color-sky: var(--sky);
+  --color-sky-deep: var(--sky-deep);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-number: var(--sky-number);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-ink: var(--coral-ink);
+  --color-coral-number: var(--coral-number);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-number: var(--amber-number);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-charcoal: var(--charcoal);
+  --color-slate: var(--slate);
+  --color-stone: var(--stone);
+  --color-bone: var(--bone);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --font-heading: var(--font-nunito);
+  --font-body: var(--font-nunito-sans);
+  --leading-heading: 1.05;
+  --tracking-brand: -0.02em;
 }
 
+@layer base {
 /* Tailwind v4's preflight strips the button cursor — put it back. */
 button:not(:disabled),
 [role="button"] {
   cursor: pointer;
 }
 
-/* ---- Keyboard focus (WCAG 2.4.7): a visible, branded, consistent ring that
-   replaces the inconsistent UA default (which disappears on dark/colored
-   surfaces). ---- */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -70,14 +102,13 @@ textarea:focus-visible,
   outline: 3px solid var(--sky-deep);
   outline-offset: 2px;
 }
-/* On dark surfaces a light ring is needed to hold 3:1 contrast. */
+/* A light ring on dark bands, for 3:1. */
 .nav-overlay :is(a, button):focus-visible,
 footer :is(a, button, input, select, textarea):focus-visible,
 .lanes-dark :is(a, button):focus-visible {
   outline-color: var(--bone);
 }
 
-/* Skip link: the first focusable element, hidden until focused (WCAG 2.4.1). */
 .skip-link {
   position: fixed;
   left: 1rem;
@@ -95,17 +126,6 @@ footer :is(a, button, input, select, textarea):focus-visible,
 .skip-link:focus { transform: translateY(0); }
 main:focus { outline: none; } /* no box when the skip link lands focus on <main> */
 
-/* iOS Safari zooms the page in whenever a focused form control's font-size is
-   under 16px. On touch devices, force every control to 16px so focusing a field
-   never triggers that zoom. Desktop (fine pointer) keeps its denser sizing. */
-@media (pointer: coarse) {
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-}
-
 body {
   background-color: var(--cream);
   color: var(--charcoal);
@@ -117,41 +137,27 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
   color: var(--charcoal);
   font-weight: 800;
-  line-height: 1.05;
   letter-spacing: -0.015em;
 }
-
-/* The wordmark treatment — heavy, tight, confident. */
-.wordmark {
-  font-family: var(--font-nunito), ui-rounded, sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
 }
 
-/* Eyebrow label above section headings — spaced, athletic, all-caps. */
+/* Google's badge: its notice is in the footer and by each form instead. */
+.grecaptcha-badge { visibility: hidden; }
+
+@layer components {
 .eyebrow {
   font-family: var(--font-body), sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.22em;
   font-size: 0.74rem;
   font-weight: 800;
-  color: var(--sky-deep);
 }
-.eyebrow-coral { color: var(--coral-ink); }
-.eyebrow-on-dark { color: var(--sky); }
 
-.section { padding: 5.5rem 1rem; }
+.section { padding: 5.5rem 1rem; background-color: var(--ground, var(--cream)); }
+.on-paper { --ground: var(--paper); }
 @media (max-width: 768px) { .section { padding: 3.75rem 1rem; } }
 
-/* ===========================================================================
-   Objects — the UI is built like a training plan: clean panels with an accent
-   spine, kinetic buttons that press like a rep, stat blocks, and the heartbeat
-   pulse that runs through the whole brand.
-   =========================================================================== */
-
-/* ---- Buttons: kinetic. A solid offset shadow the button presses INTO when you
-   click — a little rep of effort. Coral is the primary "go". ---- */
+/* Pressed, a button goes down into its own hard shadow. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -162,19 +168,27 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.01em;
   border-radius: 9999px;
   padding: 0.85rem 1.9rem;
-  border: 2px solid transparent;
+  border-width: 2px;
   transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease, color 0.2s ease;
 }
 .btn:active { transform: translate(3px, 3px); }
+.btn[aria-disabled="true"] { opacity: 0.7; }
+.btn-big { font-size: var(--text-lg); line-height: var(--text-lg--line-height); }
+.btn-small { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.btn-compact { font-size: 0.95rem; padding: 0.55rem 1.3rem; }
+.btn-tiny { font-size: 0.9rem; padding: 0.5rem 1.2rem; }
+
+/* A bigger place to press, without drawing anything bigger. */
+.tap { position: relative; }
+.tap::after { content: ""; position: absolute; inset: -0.35rem 0; }
 
 .btn-coral {
-  color: var(--ink); /* dark text ON the branded coral — WCAG AA 5.6:1 (was #fff at 2.8:1) */
+  color: var(--ink); /* white on coral would be 2.8:1 */
   background-color: var(--coral);
   border-color: var(--coral-deep);
   box-shadow: 3px 3px 0 var(--coral-deep);
 }
-/* Keep the coral background on hover so the dark text stays ≥4.5:1; the press
-   (translate + shadow collapse) is the feedback, not a colour change. */
+/* The same coral on hover: on a deeper one the dark words would be under 4.5:1. */
 .btn-coral:hover { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--coral-deep); }
 .btn-coral:active { box-shadow: 0 0 0 var(--coral-deep); }
 
@@ -194,7 +208,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn-outline:hover { background-color: var(--sky-deep); color: #fff; transform: translateY(-1px); }
 
-/* On dark bands */
 .btn-light {
   color: var(--sky-deep);
   background-color: var(--bone);
@@ -209,10 +222,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn-outline-light:hover { background-color: var(--bone); color: var(--sky-deep); border-color: var(--bone); }
 
-/* ---- Panel — a clean training card that lifts on hover, with an accent spine
-   down the left edge set by --accent. ---- */
 .panel {
-  --accent: var(--sky);
   position: relative;
   background-color: var(--paper);
   border: 1.5px solid var(--border);
@@ -225,7 +235,6 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--accent);
   box-shadow: 0 22px 40px -24px rgba(37, 51, 64, 0.5);
 }
-/* the accent spine */
 .panel-spine::before {
   content: "";
   position: absolute;
@@ -235,9 +244,7 @@ h1, h2, h3, h4, h5, h6 {
   background-color: var(--accent);
 }
 
-/* ---- Card with a hard offset accent shadow — sturdier, for feature grids. */
 .card-hard {
-  --accent: var(--sky);
   background-color: var(--paper);
   border: 2px solid var(--charcoal);
   border-radius: 1.1rem;
@@ -246,13 +253,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 .card-hard:hover { transform: translateY(-4px); box-shadow: 8px 10px 0 var(--accent); }
 
-/* accent modifiers (work on .panel + .card-hard) */
 .accent-sky { --accent: var(--sky); }
 .accent-coral { --accent: var(--coral); }
 .accent-amber { --accent: var(--amber); }
 .accent-deep { --accent: var(--sky-deep); }
 
-/* ---- Chips / tags ---- */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -261,37 +266,10 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   font-size: 0.76rem;
   letter-spacing: 0.01em;
-  color: var(--sky-deep);
-  background-color: var(--sky-soft);
   border-radius: 9999px;
   padding: 0.3rem 0.85rem;
 }
-.chip-coral { color: var(--coral-ink); background-color: var(--coral-soft); }
-.chip-amber { color: var(--amber-ink); background-color: var(--amber-soft); }
-.chip-on-dark { color: var(--bone); background-color: rgba(234, 242, 248, 0.14); }
-.chip-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor; }
-
-/* ---- Placeholder tag — makes it unmistakable a value is a stand-in. ---- */
-.placeholder-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-body), sans-serif;
-  font-weight: 800;
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--amber-ink);
-  background-color: transparent;
-  border: 1.5px dashed var(--amber-ink);
-  border-radius: 9999px;
-  padding: 0.12rem 0.55rem;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-/* ---- Pulse divider — a hairline that flatlines then spikes at center: the
-   heartbeat, in miniature. ---- */
+/* A hairline that runs flat and beats once in the middle. */
 .divider-pulse {
   width: 7rem; height: 2px; border-radius: 2px;
   background: linear-gradient(to right, transparent, var(--sky), transparent);
@@ -303,15 +281,9 @@ h1, h2, h3, h4, h5, h6 {
   width: 0.6rem; height: 0.6rem;
   transform: translate(-50%, -50%) rotate(45deg);
   background: var(--coral);
-  box-shadow: 0 0 0 0.35rem var(--cream);
+  box-shadow: 0 0 0 0.35rem var(--ground, var(--cream));
 }
-.divider-pulse-on-paper::after { box-shadow: 0 0 0 0.35rem var(--paper); }
-
-/* ===========================================================================
-   Signature textures
-   =========================================================================== */
-
-/* Motion lanes — faint diagonal speed lines, for the dark energy bands. */
+/* Faint diagonal speed lines, for the dark bands. */
 .lanes-dark {
   background-image: repeating-linear-gradient(
     115deg,
@@ -322,19 +294,19 @@ h1, h2, h3, h4, h5, h6 {
   );
 }
 
-/* Dot grid — a subtle athletic-court dotting for light sections. */
+/* Soft light in a corner. */
+.glow { position: absolute; border-radius: 9999px; filter: blur(64px); pointer-events: none; }
+.glow-top { top: 0; right: 0; width: 520px; height: 520px; transform: translate(28%, -32%); }
+.glow-bottom { bottom: 0; left: 0; width: 420px; height: 420px; transform: translate(-30%, 30%); }
+
+/* Her logo in white, for the dark footer. */
+.logo-white { filter: brightness(0) invert(1); }
+
 .dot-grid {
   background-image: radial-gradient(rgba(44, 110, 155, 0.09) 1.3px, transparent 1.4px);
   background-size: 22px 22px;
 }
 
-/* Hide scrollbars on horizontal rails. */
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
-/* ===========================================================================
-   Animations
-   =========================================================================== */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
@@ -346,14 +318,13 @@ h1, h2, h3, h4, h5, h6 {
 .d-4 { animation-delay: 0.32s; }
 .d-5 { animation-delay: 0.4s; }
 
-/* The heartbeat line drawing itself in — used on the signature PulseLine. */
 @keyframes pulseDraw {
-  from { stroke-dashoffset: var(--dash, 1200); }
+  from { stroke-dashoffset: 900; }
   to { stroke-dashoffset: 0; }
 }
-.pulse-draw { animation: pulseDraw 2.2s ease-out forwards; }
+.pulse-draw { stroke-dasharray: 900; animation: pulseDraw 2.2s ease-out forwards; }
 
-/* A soft heartbeat pulse for the logo mark's dot. */
+/* The dot on the 404 page's plate, beating like a heart. */
 @keyframes beat {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.35); opacity: 0.65; }
@@ -368,10 +339,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ===========================================================================
-   Certifications — framed certificate previews + branded lightbox on the
-   About page. Reuses .card-hard for the card shell.
-   =========================================================================== */
 .cert-thumb {
   display: block;
   width: 100%;
@@ -420,24 +387,6 @@ h1, h2, h3, h4, h5, h6 {
 .cert-thumb:focus-visible .cert-thumb-hint {
   opacity: 1;
   transform: translate(-50%, 0);
-}
-
-.cert-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.8rem;
-  flex-shrink: 0;
-}
-.cert-badge-sky {
-  color: var(--sky-deep);
-  background: var(--sky-soft);
-}
-.cert-badge-coral {
-  color: var(--coral-deep);
-  background: var(--coral-soft);
 }
 
 .cert-meta {
@@ -497,15 +446,11 @@ h1, h2, h3, h4, h5, h6 {
   right: -0.85rem;
   width: 2.6rem;
   height: 2.6rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 9999px;
   background: var(--paper);
   color: var(--charcoal);
   border: 1px solid var(--border);
   box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5);
-  cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 .cert-lightbox-close:hover {
@@ -550,17 +495,31 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* ===========================================================================
-   Blog post body — renders the sanitized HTML from the admin editor in the
-   brand's voice: Nunito headings, readable slate body, coral/sky accents.
-   =========================================================================== */
+/* The fist and dumbbell from her logo, as a stencil for any color. */
+.emblem {
+  aspect-ratio: 646 / 416;
+  mask: url("/FIT-Emblem.png") center / contain no-repeat;
+}
+
+.box, .card-field {
+  width: 100%;
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-field);
+  background-color: var(--paper);
+}
+.box { padding: 0.7rem 0.9rem; color: var(--charcoal); font-size: 0.95rem; }
+.box[aria-invalid="true"] { border-color: var(--coral-ink); }
+.card-field { padding: 0.9rem; }
+.problem { font-size: 0.875rem; font-weight: 600; color: var(--coral-ink); }
+/* Under 16px, an iPhone zooms in when a box is tapped. */
+@media (pointer: coarse) { .box { font-size: 16px; } }
+
 .post-content {
   font-family: var(--font-nunito-sans), system-ui, sans-serif;
   font-size: 1.125rem;
-  /* Match the admin editor's vertical rhythm so the published page reflects the
-     spacing the author arranges in the WYSIWYG (editor uses 1.7 / 0.85em). */
   line-height: 1.7;
   color: var(--slate);
+  overflow-wrap: anywhere; /* a long web address, on a phone */
 }
 .post-content > * + * { margin-top: 0.85em; }
 .post-content h2 {
@@ -587,14 +546,9 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 1.4em;
 }
 .post-content p { margin: 0.85em 0 0; }
-/* Blank lines the author adds between sections are serialized by Tiptap as
-   empty <p></p> (the editor's trailing <br> is a ProseMirror editing artifact,
-   not part of getHTML()). With no content they collapse to zero height and
-   their margins collapse through them, so the spacing seen in the admin editor
-   disappears on the page. Give empty paragraphs a line box to restore it. */
+/* A blank line the author leaves between two parts is an empty <p></p>, which has no height by itself. */
 .post-content p:empty::before { content: "\00a0"; }
-/* Indentation set with Tab in the editor (data-indent, 1–8). Must match the
-   .admin-editor .ProseMirror rules in admin.css so the page mirrors the editor. */
+/* Indentation set with Tab in the editor (data-indent, 1–8), the same steps as there. */
 .post-content [data-indent="1"] { margin-left: 2em; }
 .post-content [data-indent="2"] { margin-left: 4em; }
 .post-content [data-indent="3"] { margin-left: 6em; }
@@ -652,3 +606,4 @@ h1, h2, h3, h4, h5, h6 {
   overflow-x: auto;
 }
 .post-content pre code { background: none; padding: 0; color: inherit; }
+}
