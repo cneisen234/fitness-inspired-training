@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import { notFound } from "next/navigation";
 import { Button, TextLink } from "@/components/Button";
 import { EndBand } from "@/components/Page";
@@ -12,7 +12,7 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/blog/[slug]">, parent: ResolvingMetadata): Promise<Metadata> {
   const post = await publishedPost((await params).slug);
   if (!post) return { title: "Post not found" };
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   return {
     title,
     description,
-    openGraph: { title, description, type: "article", publishedTime: publishedAt?.toISOString(), images: coverImageUrl ? [{ url: coverImageUrl }] : undefined },
+    openGraph: { title, description, type: "article", publishedTime: publishedAt?.toISOString(), images: coverImageUrl ? [{ url: coverImageUrl }] : (await parent).openGraph?.images },
   };
 }
 
