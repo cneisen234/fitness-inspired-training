@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Card } from "@/components/Card";
 import { EndBand, PageHead, Section, SectionHead } from "@/components/Page";
 import ReviewForm from "@/components/ReviewForm";
 import ReviewList from "@/components/ReviewList";
@@ -41,10 +40,10 @@ export default async function Reviews() {
       )}
 
       <Section ground={approved.length > 0 ? "paper" : "cream"}>
-        <Card look="panel" accent="coral" className="mx-auto max-w-2xl p-7 md:p-9">
+        <div className="mx-auto max-w-3xl">
           <FormHead title="Leave a review">Ashley reads every review personally and publishes it here once approved. Spam protection keeps this for real clients only.</FormHead>
           <ReviewForm />
-        </Card>
+        </div>
       </Section>
 
       <EndBand look="close">Thank you for being part of the {site.name} community.</EndBand>

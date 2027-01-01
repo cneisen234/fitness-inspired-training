@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const LOOKS = {
-  home: "text-[2.6rem] sm:text-6xl md:text-7xl",
+  home: "text-[2.6rem] sm:text-6xl md:text-7xl xl:text-[5.2rem]",
   page: "text-4xl md:text-6xl",
   section: "text-3xl md:text-5xl",
   part: "text-3xl md:text-4xl",
@@ -22,10 +22,8 @@ export default function Title({ as: Tag, look, light = false, ...rest }: { as: "
 /** The one part of a title that's colored. */
 export const Lit = ({ color, children }: { color: "coral" | "sky"; children: ReactNode }) => <span className={color === "coral" ? "text-coral-deep" : "text-sky-deep"}>{children}</span>;
 
-const NUMBERS = { stat: "text-4xl", price: "text-4xl", total: "text-3xl", step: "text-5xl" };
-
-/** A big number, lettered like the name. `className`: its color. */
-export const BigNumber = ({ look, className = "", children }: { look: keyof typeof NUMBERS; className?: string; children: ReactNode }) => <span className={`font-heading leading-none font-extrabold tracking-brand ${NUMBERS[look]} ${className}`}>{children}</span>;
+/** A big number, lettered like the name. */
+export const BigNumber = ({ children }: { children: ReactNode }) => <span className="font-heading text-3xl leading-none font-extrabold tracking-brand">{children}</span>;
 
 /** The small label over a title. */
 export const Eyebrow = ({ color = "sky", children }: { color?: "coral" | "sky"; children: ReactNode }) => <p className={`eyebrow ${color === "coral" ? "text-coral-ink" : "text-sky-deep"}`}>{children}</p>;

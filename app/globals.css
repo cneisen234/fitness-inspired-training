@@ -31,10 +31,42 @@
   --field-border: #859098;  /* form field outlines: --stone thinned just to 3:1 on cream, so a field reads as a field */
   --ink: #16222c;           /* deepest navy-black — footer + dark bands */
 
-  /* The big step numbers: sky, coral and amber a shade deeper, for 3:1 on white. */
-  --sky-number: #4d9ace;
-  --coral-number: #e67057;
-  --amber-number: #c18827;
+  /* Iron: her plates and dumbbells in the site's colors. Each has a light, a side and a shade around its own color. */
+  --sky-light: #b5dcf4;
+  --sky-side: #3c86b8;
+  --sky-shade: #1d4e72;
+  --coral-light: #ffc0af;
+  --coral-shade: #8a311e;
+  --amber-light: #ffe3aa;
+  --amber-side: #cf9630;
+  --deep-light: #7db4d8;
+  --deep-side: #215779;
+  --deep-shade: #102f45;
+  --steel-light: #f6f9fb;
+  --steel: #bac5cd;
+  --steel-dark: #687580;
+  --steel-shade: #333f49;
+  --rack-light: #4b5a66;
+  --rack: #2f3d48;
+  --rack-shade: #1a262f;
+
+  /* The gym around them. */
+  --wall: #cbe5f6;
+  --wall-low: #a9d3ee;
+  --wood: #d9a86c;
+  --wood-dark: #a87840;
+
+  /* Her notebook: its paper and lines, blue ink, and pencil for what's still to fill in. */
+  --sheet: #fffefa;
+  --rule: #c3dcec;
+  --margin-line: #f0a394;
+  --shadow-sheet: 0 30px 40px -28px rgba(20, 50, 74, 0.6), 0 1px 4px rgba(20, 50, 74, 0.2);
+  --pen-blue: #1d3f59;
+  --pencil: #8a6152;
+
+  /* Light blue fields, and the light in the middle of them. */
+  --sky-field: #bfe0f5;
+  --sky-glow: #f0f8fd;
 
   --background: var(--cream);
   --foreground: var(--charcoal);
@@ -62,16 +94,13 @@
   --color-sky: var(--sky);
   --color-sky-deep: var(--sky-deep);
   --color-sky-soft: var(--sky-soft);
-  --color-sky-number: var(--sky-number);
   --color-coral: var(--coral);
   --color-coral-deep: var(--coral-deep);
   --color-coral-soft: var(--coral-soft);
   --color-coral-ink: var(--coral-ink);
-  --color-coral-number: var(--coral-number);
   --color-amber: var(--amber);
   --color-amber-ink: var(--amber-ink);
   --color-amber-soft: var(--amber-soft);
-  --color-amber-number: var(--amber-number);
   --color-cream: var(--cream);
   --color-paper: var(--paper);
   --color-charcoal: var(--charcoal);
@@ -80,6 +109,9 @@
   --color-bone: var(--bone);
   --color-border: var(--border);
   --color-ink: var(--ink);
+  --color-pen: var(--pen-blue);
+  --font-hand: var(--font-kalam);
+  --font-slab: var(--font-roboto-slab);
   --font-heading: var(--font-nunito);
   --font-body: var(--font-nunito-sans);
   --leading-heading: 1.05;
@@ -153,9 +185,8 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
 }
 
-.section { padding: 5.5rem 1rem; background-color: var(--ground, var(--cream)); }
-.on-paper { --ground: var(--paper); }
-@media (max-width: 768px) { .section { padding: 3.75rem 1rem; } }
+.section { position: relative; overflow-x: clip; padding: 6.5rem 1rem; background-color: var(--ground); }
+@media (max-width: 768px) { .section { padding: 4.5rem 1rem; } }
 
 /* Pressed, a button goes down into its own hard shadow. */
 .btn {
@@ -269,20 +300,6 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 9999px;
   padding: 0.3rem 0.85rem;
 }
-/* A hairline that runs flat and beats once in the middle. */
-.divider-pulse {
-  width: 7rem; height: 2px; border-radius: 2px;
-  background: linear-gradient(to right, transparent, var(--sky), transparent);
-  position: relative;
-}
-.divider-pulse::after {
-  content: "";
-  position: absolute; top: 50%; left: 50%;
-  width: 0.6rem; height: 0.6rem;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: var(--coral);
-  box-shadow: 0 0 0 0.35rem var(--ground, var(--cream));
-}
 /* Faint diagonal speed lines, for the dark bands. */
 .lanes-dark {
   background-image: repeating-linear-gradient(
@@ -315,14 +332,6 @@ h1, h2, h3, h4, h5, h6 {
 .d-1 { animation-delay: 0.08s; }
 .d-2 { animation-delay: 0.16s; }
 .d-3 { animation-delay: 0.24s; }
-.d-4 { animation-delay: 0.32s; }
-.d-5 { animation-delay: 0.4s; }
-
-@keyframes pulseDraw {
-  from { stroke-dashoffset: 900; }
-  to { stroke-dashoffset: 0; }
-}
-.pulse-draw { stroke-dasharray: 900; animation: pulseDraw 2.2s ease-out forwards; }
 
 /* The dot on the 404 page's plate, beating like a heart. */
 @keyframes beat {
@@ -332,10 +341,9 @@ h1, h2, h3, h4, h5, h6 {
 .beat { animation: beat 1.8s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .pulse-draw, .beat {
+  .fade-up, .beat {
     animation: none;
     opacity: 1;
-    stroke-dashoffset: 0;
   }
 }
 
@@ -500,6 +508,10 @@ h1, h2, h3, h4, h5, h6 {
   aspect-ratio: 646 / 416;
   mask: url("/FIT-Emblem.png") center / contain no-repeat;
 }
+.slogan {
+  aspect-ratio: 1430 / 300;
+  mask: url("/FIT-Slogan.webp") center / contain no-repeat;
+}
 
 .box, .card-field {
   width: 100%;
@@ -606,4 +618,363 @@ h1, h2, h3, h4, h5, h6 {
   overflow-x: auto;
 }
 .post-content pre code { background: none; padding: 0; color: inherit; }
+
+/* ==== The pieces Chris approved on 2027-01-01. What moves does it once, like the real thing, and comes to rest. ==== */
+
+/* ---- The heartbeat, where two sections meet. Flat, and one beat, a little further along each time. ---- */
+main > * { --above: var(--cream); }
+.ground-cream, .dot-grid { --ground: var(--cream); }
+.ground-paper { --ground: var(--paper); }
+.ground-sky { --ground: var(--sky-field); }
+.ground-deep { --ground: var(--sky-deep); }
+.ground-ink { --ground: var(--ink); }
+
+main > .ground-paper + * { --above: var(--paper); }
+main > .ground-sky + * { --above: var(--sky-field); }
+/* The footer meets whatever the page ends with. */
+footer { --above: var(--cream); }
+main:has(> .ground-paper:last-child) + footer { --above: var(--paper); }
+main:has(> .ground-sky:last-child) + footer { --above: var(--sky-field); }
+main:has(> .ground-deep:last-child) + footer { --above: var(--sky-deep); }
+
+main > :nth-child(5n + 2) { --beat-at: 16%; }
+main > :nth-child(5n + 3) { --beat-at: 36%; }
+main > :nth-child(5n + 4) { --beat-at: 56%; }
+main > :nth-child(5n + 5) { --beat-at: 76%; }
+
+.heartbeat {
+  --w: 110px;
+  --x: clamp(20px, var(--beat-at, 86%) - 55px, 100% - var(--w) - 20px);
+  position: absolute;
+  inset: -45px 0 auto;
+  height: 90px;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+main > :first-child > .heartbeat { display: none; }
+.heartbeat::before, .heartbeat::after { content: ""; position: absolute; top: 43.5px; height: 3px; background-color: var(--coral-deep); }
+.heartbeat::before { left: 0; width: var(--x); }
+.heartbeat::after { left: calc(var(--x) + var(--w)); right: 0; }
+.heartbeat svg { position: absolute; left: var(--x); top: 0; width: var(--w); height: 90px; overflow: visible; }
+.heartbeat g { transform-origin: 0 45px; transform: scaleY(0); }
+.heartbeat path { vector-effect: non-scaling-stroke; }
+[data-seen="true"] > svg > g { transform: none; animation: one-beat 0.9s ease-out; }
+@keyframes one-beat {
+  0% { transform: scaleY(0); }
+  25% { transform: scaleY(1.45); }
+  50% { transform: scaleY(0.78); }
+  75% { transform: scaleY(1.08); }
+}
+@media (max-width: 640px) { .heartbeat { --w: 84px; } }
+
+/* ---- The top of Home: her photo taped up, with her notes around it ---- */
+.hero {
+  background: radial-gradient(75% 90% at 74% 45%, var(--sky-glow), color-mix(in srgb, var(--sky-glow) 30%, var(--sky-field)) 55%, var(--sky-field));
+}
+/* Her dumbbell behind the photo, wide enough for its plates to show on both sides. */
+.hero-emblem { position: absolute; top: 47%; left: 50%; transform: translate(-50%, -50%); opacity: 0.13; pointer-events: none; }
+@media (max-width: 64rem) { .hero-emblem { zoom: 0.62; } }
+.print {
+  position: relative;
+  width: min(25rem, 76%);
+  margin-inline: auto;
+  padding: 1rem 1rem 0;
+  background-color: var(--paper);
+  transform: rotate(2.2deg);
+  box-shadow: 0 30px 44px -22px rgba(20, 50, 74, 0.55), 0 2px 5px rgba(20, 50, 74, 0.16);
+}
+.taped::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -17px; left: calc(50% - 64px);
+  width: 128px; height: 36px;
+  background-color: color-mix(in srgb, var(--amber) 76%, transparent);
+  transform: rotate(-3deg);
+  clip-path: polygon(0 0, 2% 20%, 0 40%, 2% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 98% 60%, 100% 40%, 98% 20%, 100% 0);
+}
+.notebook-page {
+  position: relative;
+  transform: rotate(-1.6deg);
+  background-color: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+}
+.notebook-page .emblem { max-width: 100%; }
+.print-name { font: 700 2.1rem/1 var(--font-hand), cursive; color: var(--pen-blue); text-align: center; padding: 1.25rem 0 0.9rem; }
+
+/* Her notes come in from the left, as they're written. */
+.pen-note { animation: written 0.7s var(--after) cubic-bezier(0.5, 0, 0.3, 1) both; }
+@keyframes written { from { clip-path: inset(-60% 100% -60% -60%); } to { clip-path: inset(-60%); } }
+.pen-note { position: absolute; z-index: 2; font: 700 1.45rem/1.1 var(--font-hand), cursive; color: var(--coral-ink); }
+.pen-mark { position: relative; display: inline-block; isolation: isolate; }
+.pen-mark > svg { position: absolute; z-index: -1; fill: none; stroke: var(--coral-deep); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+/* A stroke follows the pen. The gap is longer than the line, or its round end would show before it starts. */
+.pen-mark path { stroke-dasharray: 1 2; animation: pen-stroke cubic-bezier(0.45, 0, 0.35, 1) both; }
+@keyframes pen-stroke { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+.pen-under > svg { left: -2%; bottom: -13%; width: 104%; aspect-ratio: 300 / 18; }
+.pen-around > svg { left: -9%; top: -10%; width: 119%; height: 124%; }
+@media (max-width: 640px) {
+  .pen-note { font-size: 1.15rem; }
+  .print { width: 66%; }
+  .print-name { font-size: 1.6rem; }
+}
+
+/* ---- The letter: the contact form as a note to Ashley, on a page of her notebook ---- */
+.letter {
+  /* --on: from the top of a line of writing down to the rule it stands on. */
+  --line: 54px;
+  --on: 39px;
+  --margin: 104px;
+  position: relative;
+  padding: 27px 2.75rem 2.1rem calc(var(--margin) + 24px);
+  font: 400 clamp(1.3rem, 2vw, 1.6rem)/var(--line) var(--font-hand), cursive;
+  color: var(--pen-blue);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent var(--margin), var(--margin-line) var(--margin) calc(var(--margin) + 2px), transparent calc(var(--margin) + 2px)),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1.6px), var(--rule) calc(var(--line) - 1.6px) var(--line)) 0 calc(27px + var(--on) - var(--line)),
+    var(--sheet);
+  box-shadow: var(--shadow-sheet);
+}
+/* A blank in a line of it, filled in by hand. Its underline is on the rule. */
+.letter > p { position: relative; }
+.blank {
+  max-width: 100%;
+  min-width: 3.4em;
+  height: var(--line);
+  field-sizing: content;
+  padding: 0 3px;
+  font-weight: 700;
+  line-height: var(--line);
+  vertical-align: top;
+  color: var(--coral-ink);
+  background: linear-gradient(var(--coral-deep), var(--coral-deep)) 0 calc(var(--on) - 2px) / 100% 2.5px no-repeat;
+}
+.letter .blank:focus-visible { outline-offset: -5px; border-radius: 8px; }
+.blank::placeholder, .blank-goals::placeholder { color: var(--pencil); font-weight: 400; opacity: 1; }
+select.blank { appearance: none; padding-right: 26px; cursor: pointer; text-transform: lowercase; }
+.blank-place:has(select) { position: relative; white-space: nowrap; }
+.blank-place:has(select)::after {
+  content: "";
+  position: absolute; right: 9px; top: 0.5em;
+  width: 8px; height: 8px;
+  border: solid var(--coral-ink); border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.blank[aria-invalid="true"] { background: repeating-linear-gradient(90deg, var(--coral-ink) 0 7px, transparent 7px 11px) 0 calc(var(--on) - 2px) / 100% 2.5px no-repeat; }
+.letter .problem { font-family: var(--font-body), sans-serif; line-height: 1.2; }
+/* The small print: plain paper behind it, so no rule runs through the words. */
+.letter-small { width: fit-content; margin-top: 0.75rem; padding-block: 0.25rem; font-family: var(--font-body), sans-serif; background-color: var(--sheet); }
+/* The rating is a line of it too, with its stars standing on the rule. */
+.letter-stars { position: relative; display: flex; align-items: center; gap: 0.6rem; height: var(--line); margin-top: var(--line); }
+.letter-stars > .problem { position: absolute; left: 0; top: calc(var(--on) + 3px); margin: 0; font-size: 0.8rem; outline: none; }
+/* Right under the rule of its own line: without a `top` it stays at the line its blank is in. Two can share a line: a name's
+   stands at the left and an email's at the right, so neither leaves the paper. */
+.blank-place > .problem { position: absolute; left: 0; margin-top: calc(var(--on) + 3px); font-size: 0.8rem; }
+.blank-place:has([type="email"], [type="tel"]) > .problem { left: auto; right: 0; }
+
+/* Her goals are the second paragraph: written straight on the lines, and it grows as it's written. */
+.goals { position: relative; margin-top: var(--line); }
+.goals > label { position: absolute; right: calc(100% + 32px); top: 0; font-size: 1.08rem; font-weight: 700; white-space: nowrap; color: var(--coral-ink); }
+.blank-goals { display: block; width: 100%; min-height: calc(var(--line) * 4); line-height: var(--line); resize: none; }
+
+@media (max-width: 640px) {
+  .letter { --line: 50px; --on: 35px; --margin: 16px; padding: 27px 1.1rem 1.75rem calc(var(--margin) + 14px); font-size: 1.22rem; }
+  .goals > label { position: static; display: block; }
+  .blank-place > .problem, .letter-stars > .problem { font-size: 0.74rem; }
+  .letter-stars { display: block; height: auto; }
+  .letter-stars > [role="group"] { height: var(--line); }
+  .letter-stars > .problem { top: calc(var(--line) + var(--on) + 3px); }
+}
+
+/* ---- The gym: every plate on the bar brings its part into the room ---- */
+.gym { display: grid; gap: 1.75rem; }
+.gym-room { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 34px 46px -30px rgba(20, 50, 74, 0.65); }
+.gym-spot { position: absolute; border-radius: 12px; }
+.gym-room .gym-spot:focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.gym-pounds { position: absolute; right: 1.25rem; top: 0.9rem; font: 800 1rem/1 var(--font-slab), serif; color: var(--sky-shade); }
+.gym-pounds b { font-size: 2.5rem; }
+@media (max-width: 640px) {
+  .gym-room { margin-inline: -0.5rem; border-radius: 14px; }
+  .gym-pounds { right: 0.75rem; top: 0.5rem; }
+  .gym-pounds b { font-size: 1.6rem; }
+}
+@media (min-width: 64rem) {
+  .gym { grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 8fr); column-gap: 2.75rem; }
+  .gym-room { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+}
+
+.gym-plate { position: relative; display: block; width: min(8.6rem, 100%); aspect-ratio: 1; margin-inline: auto; border-radius: 50%; }
+.gym-window { position: absolute; inset: 2%; overflow: hidden; border: 5px solid var(--plate); border-radius: 50%; background-color: var(--wall); }
+.gym-window svg { display: block; width: 100%; height: 100%; }
+.gym-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, var(--ink) 0 8%, var(--steel-light) 8.5% 10%, var(--steel) 11% 17%, var(--steel-dark) 17.5% 19%, transparent 19.5% 46%, rgba(0, 0, 0, 0.32) 47% 48.5%, rgba(255, 255, 255, 0.35) 49.5%, transparent 51% 87%, rgba(0, 0, 0, 0.3) 88% 89.5%, rgba(255, 255, 255, 0.4) 91%, transparent 93%),
+    conic-gradient(from 25deg, rgba(255, 255, 255, 0.42), transparent 11%, rgba(0, 0, 0, 0.16) 25%, transparent 38%, rgba(255, 255, 255, 0.34) 50%, transparent 61%, rgba(0, 0, 0, 0.16) 75%, transparent 89%, rgba(255, 255, 255, 0.42)),
+    var(--plate);
+  box-shadow: 0 18px 20px -10px rgba(16, 30, 42, 0.55), inset 0 -6px 10px rgba(0, 0, 0, 0.35), inset 0 4px 5px rgba(255, 255, 255, 0.45);
+  transition: transform 0.45s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.3s 0.1s;
+}
+.gym-disc text { font-family: var(--font-slab), serif; font-weight: 800; fill: var(--plate-words); }
+.gym-plate[aria-pressed="true"] .gym-disc { transform: translate(10rem, -2.5rem) scale(0.5); opacity: 0; pointer-events: none; }
+
+/* The hooks go up the rack to your height. */
+.gym-hooks { transform: translateY(70px); transition: transform 0.7s ease-in-out; }
+.gym-hooks[data-set="true"] { transform: none; }
+.gym-pulls { animation: gym-pulls 0.7s ease-in-out both; }
+.gym-slot { transition: transform 0.3s ease; }
+.gym-slides { animation: gym-slides 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.gym-hangs { animation: gym-there 0.15s var(--after) both, gym-swings 1.9s var(--after) ease-in-out both; }
+.gym-swings:not(.gym-hangs) { animation: gym-swings 1.9s ease-in-out both; }
+.gym-drops { animation: gym-drops 0.28s ease-in both; }
+.gym-lands { animation: gym-lands 0.62s both; }
+.gym-sloshes { animation: gym-sloshes 1.7s 0.3s ease-in-out both; }
+.gym-steps { animation: gym-steps 0.38s var(--after) ease-in both; }
+@keyframes gym-there { from { opacity: 0; } }
+@keyframes gym-pulls { from { transform: translateY(300px); } }
+@keyframes gym-slides { from { transform: translateX(var(--from)); opacity: 0; } 35% { opacity: 1; } }
+@keyframes gym-swings {
+  0% { transform: rotate(var(--swing)); }
+  22% { transform: rotate(calc(var(--swing) * -0.62)); }
+  42% { transform: rotate(calc(var(--swing) * 0.38)); }
+  60% { transform: rotate(calc(var(--swing) * -0.2)); }
+  78% { transform: rotate(calc(var(--swing) * 0.08)); }
+  100% { transform: none; }
+}
+@keyframes gym-drops { from { transform: translateY(-90px); opacity: 0; } }
+@keyframes gym-lands {
+  0% { transform: translateY(-46px); animation-timing-function: ease-in; }
+  55% { transform: none; animation-timing-function: ease-out; }
+  76% { transform: translateY(-7px); animation-timing-function: ease-in; }
+}
+@keyframes gym-sloshes {
+  0%, 100% { transform: none; }
+  14% { transform: rotate(15deg); }
+  32% { transform: rotate(-10deg); }
+  50% { transform: rotate(6deg); }
+  68% { transform: rotate(-3deg); }
+  84% { transform: rotate(1deg); }
+}
+@keyframes gym-steps { from { transform: translateY(-26px); opacity: 0; } }
+
+/* ---- The training log ---- */
+.log-tagline { margin-top: 0.45rem; font: 700 1.125rem/1.3 var(--font-hand), cursive; color: var(--coral-ink); }
+.log-left .log-tagline { font-size: 1.4rem; }
+.log-price { margin: 1rem 0 0.75rem; font: 800 2.9rem/1 var(--font-slab), serif; letter-spacing: -0.03em; }
+.log-heading { font: 700 0.95rem/var(--line) var(--font-slab), serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sky-deep); }
+.log-list li { position: relative; min-height: var(--line); font: 400 1.14rem/var(--line) var(--font-hand), cursive; color: var(--pen-blue); }
+.log-list svg { position: absolute; left: calc(var(--check) * -1); top: calc(var(--line) / 2 - 13px); width: 27px; height: 26px; fill: none; stroke: var(--coral-deep); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.log-list path { stroke-dasharray: 1 2; stroke-dashoffset: 1.05; transition: stroke-dashoffset 0.4s calc(0.3s + var(--nth) * 0.28s); }
+[data-seen="true"] .log-list path { stroke-dashoffset: 0; }
+
+/* One plan: the log lies open on it. */
+.log-open {
+  --line: 54px;
+  --on: 38px;
+  --check: 62px;
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  max-width: 65rem;
+  margin-inline: auto;
+  padding: 14px;
+  border-radius: 18px;
+  background-color: var(--sky-deep);
+  box-shadow: 0 40px 50px -28px rgba(15, 40, 60, 0.65), inset 0 2px 1px rgba(255, 255, 255, 0.35), inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+}
+.log-leaf { min-height: 27rem; background-color: var(--sheet); }
+.log-left { padding: 2.5rem 2.75rem 2.25rem; border-radius: 8px 0 0 8px; box-shadow: inset -26px 0 26px -22px rgba(30, 50, 66, 0.35); }
+.log-left .log-price { margin: 1.6rem 0 1.1rem; font-size: 3.6rem; }
+.log-right {
+  padding: calc(22px + var(--line) - var(--on)) 1.5rem var(--line) 96px;
+  border-radius: 0 8px 8px 0;
+  box-shadow: inset 26px 0 26px -22px rgba(30, 50, 66, 0.35);
+  background-image:
+    linear-gradient(90deg, transparent 78px, var(--margin-line) 78px 80px, transparent 80px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1.6px), var(--rule) calc(var(--line) - 1.6px) var(--line));
+  background-position: 0 0, 0 22px;
+}
+.log-right .log-list li { font-size: 1.5rem; }
+.log-right .log-list svg { width: 36px; height: 34px; top: 10px; }
+.log-sign { font: 700 1.25rem/var(--line) var(--font-hand), cursive; color: var(--coral-ink); }
+.log-rings { position: relative; background: linear-gradient(90deg, var(--sheet) 30%, var(--steel) 50%, var(--sheet) 70%); }
+.log-rings::before {
+  content: "";
+  position: absolute;
+  inset: 16px -8px;
+  background:
+    radial-gradient(5px 5px at 7px 18px, var(--steel-shade) 90%, transparent) 0 0 / 100% 36px,
+    radial-gradient(5px 5px at calc(100% - 7px) 18px, var(--steel-shade) 90%, transparent) 0 0 / 100% 36px,
+    linear-gradient(transparent 11px, var(--steel) 11px, var(--paper) 13px, var(--steel-dark) 16px, var(--steel-shade) 18px, transparent 18px) 0 0 / 100% 36px;
+}
+
+/* More than one: a page each. Every row of every page lines up with the one beside it. */
+.log-pads { display: grid; gap: 3.5rem 2rem; padding-top: 1rem; }
+.log-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.log-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 58rem; margin-inline: auto; }
+.log-pad {
+  --line: 40px;
+  --on: 29px;
+  --check: 52px;
+  position: relative;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding: 2.9rem 1.75rem 1.75rem;
+  border-radius: 8px;
+  background-color: var(--sheet);
+  box-shadow: 0 0 0 9px var(--sky-deep), 0 34px 34px -12px rgba(15, 40, 60, 0.55);
+}
+.log-coil {
+  position: absolute;
+  inset: -24px 14px auto;
+  height: 46px;
+  background:
+    radial-gradient(circle at 15px 38px, var(--steel-shade) 4.5px, transparent 5.3px) 0 0 / 30px 46px repeat-x,
+    linear-gradient(90deg, transparent 11px, var(--steel-dark) 11px, var(--paper) 13.5px, var(--steel) 16px, var(--steel-shade) 19px, transparent 19px) 0 0 / 30px 38px repeat-x;
+}
+.log-pad .log-list {
+  margin-inline: -1.75rem;
+  padding: calc(var(--line) - var(--on)) 1.5rem 0 66px;
+  border-top: 1.6px solid var(--rule);
+  background:
+    linear-gradient(90deg, transparent 52px, var(--margin-line) 52px 54px, transparent 54px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1.6px), var(--rule) calc(var(--line) - 1.6px) var(--line));
+}
+
+@media (max-width: 64rem) {
+  .log-two, .log-three { grid-template-columns: minmax(0, 1fr); max-width: 32rem; margin-inline: auto; }
+  .log-pad { display: block; }
+  .log-open { grid-template-columns: minmax(0, 1fr); max-width: 35rem; }
+  .log-leaf { min-height: 0; }
+  .log-left { padding: 1.9rem 1.6rem; border-radius: 8px 8px 0 0; box-shadow: none; }
+  .log-right { --check: 46px; padding: calc(12px + var(--line) - var(--on)) 1rem var(--line) 74px; border-radius: 0 0 8px 8px; box-shadow: none; background-position: -18px 0, 0 12px; }
+  .log-right .log-list li { font-size: 1.3rem; }
+  .log-rings { height: 40px; background: linear-gradient(var(--sheet) 30%, var(--steel) 50%, var(--sheet) 70%); }
+  .log-rings::before { inset: -8px 16px; background: linear-gradient(90deg, transparent 11px, var(--steel) 11px, var(--paper) 13px, var(--steel-dark) 16px, var(--steel-shade) 18px, transparent 18px) 0 0 / 36px 100%; }
+}
+
+/* ---- Her three steps: dumbbells along a shelf ---- */
+.dumbbell-steps { display: grid; gap: 1.75rem; margin-top: 1.75rem; }
+.dumbbell-steps li { display: grid; grid-template-columns: 7rem 1fr; align-items: center; gap: 1rem; }
+.dumbbell-steps svg { display: block; width: 100%; overflow: visible; }
+@media (min-width: 48rem) {
+  .dumbbell-steps { grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .dumbbell-steps li { display: block; }
+  .dumbbell-steps li > div { padding: 1.5rem 10% 0; }
+  .dumbbell-steps svg { border-bottom: 20px solid var(--rack); }
+  .dumbbell-steps li:first-child svg { border-bottom-left-radius: 5px; }
+  .dumbbell-steps li:last-child svg { border-bottom-right-radius: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-list path { transition: none; }
+  [class^="gym-"] { animation: none; transition: none; }
+  .heartbeat g, .pen-note, .pen-mark path { animation: none; }
+}
 }

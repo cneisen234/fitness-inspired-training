@@ -23,19 +23,21 @@ export default function ReviewForm() {
 
   if (sent)
     return (
-      <Sent title="Thank you!" again="Leave another" onAgain={() => setSent(false)}>
-        Thanks for sharing your experience — Ashley reviews each one personally before it goes up on the site.
-      </Sent>
+      <div className="letter">
+        <Sent title="Thank you!" again="Leave another" onAgain={() => setSent(false)}>
+          Thanks for sharing your experience — Ashley reviews each one personally before it goes up on the site.
+        </Sent>
+      </div>
     );
 
   return (
-    <Form form={form}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextBox label="Name" name="name" required autoComplete="name" placeholder="Jamie Rivera" value={review.name} onChange={(name) => change({ name })} />
-        <TextBox label="Email" name="email" kind="email" optional placeholder="you@email.com" value={review.email} onChange={(email) => change({ email })} />
-      </div>
+    <Form form={form} look="letter">
+      <p>
+        I&rsquo;m <TextBox label="Name" name="name" required autoComplete="name" placeholder="your name" size={10} value={review.name} onChange={(name) => change({ name })} />. I&rsquo;ve trained with Ashley for{" "}
+        <TextBox label="How long have you trained with Ashley?" name="duration" optional placeholder="about a year" size={14} value={review.duration} onChange={(duration) => change({ duration })} />. My email is{" "}
+        <TextBox label="Email" name="email" kind="email" optional placeholder="optional" size={15} value={review.email} onChange={(email) => change({ email })} />.
+      </p>
       <Stars value={review.rating} onChange={(rating) => change({ rating })} />
-      <TextBox label="How long have you trained with Ashley?" name="duration" optional placeholder="e.g. About a year" value={review.duration} onChange={(duration) => change({ duration })} />
       <LongBox label="Your review" name="message" required rows={4} placeholder="Share how training with Ashley has gone for you..." value={review.message} onChange={(message) => change({ message })} />
       <BotBox value={company} onChange={setCompany} />
       <FormFoot form={form} sending="Sending…" note="Reviews are read by Ashley and published after approval.">
@@ -48,11 +50,9 @@ export default function ReviewForm() {
 function Stars({ value, onChange }: { value: number; onChange: (stars: number) => void }) {
   const [hovered, setHovered] = useState(0);
   return (
-    <div>
-      <p id="stars" className="mb-1.5 text-sm font-bold">
-        Your rating
-      </p>
-      <div role="group" aria-labelledby="stars" className="flex items-center gap-1.5" onMouseLeave={() => setHovered(0)}>
+    <div className="letter-stars">
+      <span id="stars">My rating:</span>
+      <div role="group" aria-labelledby="stars" className="flex items-center sm:gap-1.5" onMouseLeave={() => setHovered(0)}>
         {Array.from({ length: MOST_STARS }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
@@ -61,13 +61,13 @@ function Stars({ value, onChange }: { value: number; onChange: (stars: number) =
             aria-pressed={value === n}
             onMouseEnter={() => setHovered(n)}
             onClick={() => onChange(n)}
-            className={`p-1 transition-transform hover:scale-110 ${n <= (hovered || value) ? "text-amber" : "text-stone"}`}
+            className={`p-0.5 transition-transform sm:p-1 hover:scale-110 ${n <= (hovered || value) ? "text-amber" : "text-stone"}`}
           >
             <Icon name="star" size={30} />
           </button>
         ))}
         {value > 0 && (
-          <span className="ml-2 text-sm font-bold text-stone">
+          <span className="ml-2">
             {value}/{MOST_STARS}
           </span>
         )}

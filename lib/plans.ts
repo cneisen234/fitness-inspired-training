@@ -7,6 +7,9 @@ import { plans } from "@/lib/db/schema";
 const isForSale = and(eq(plans.active, true), gt(plans.priceCents, 0));
 const shown = { id: plans.id, name: plans.name, tagline: plans.tagline, description: plans.description, features: plans.features, priceCents: plans.priceCents };
 
+/** What a visitor sees of a plan. */
+export type PlanForSale = Pick<typeof plans.$inferSelect, keyof typeof shown>;
+
 export const plansForSale = () => db.select(shown).from(plans).where(isForSale).orderBy(asc(plans.sort), asc(plans.name));
 
 export async function planForSale(id: string) {

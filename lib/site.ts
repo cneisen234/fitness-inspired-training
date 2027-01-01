@@ -8,6 +8,8 @@ export const site = {
   // Ashley is in Buffalo, Wyoming.
   timeZone: "America/Denver",
   trainer: "Ashley",
+  // As printed on both certificates.
+  trainerFullName: "Ashley Wojciechowski",
   // "EST. 2018" on her logo, and "over the last eight years" in the call.
   established: 2018,
   yearsExperience: 8,
@@ -22,7 +24,8 @@ export const site = {
 
 // From the call: in person for anyone, online through ABC Trainerize for experienced clients and travelers, or both.
 export type Service = {
-  key: string;
+  /** How it's called when someone asks about it, in the contact form and its emails. */
+  interest: string;
   name: string;
   tagline: string;
   description: string;
@@ -32,7 +35,7 @@ export type Service = {
 
 export const services: Service[] = [
   {
-    key: "in-person",
+    interest: "In-person training",
     name: "In-Person Training",
     tagline: "Hands-on coaching, start to finish",
     description:
@@ -45,7 +48,7 @@ export const services: Service[] = [
     accent: "coral",
   },
   {
-    key: "online",
+    interest: "Online training",
     name: "Online Training",
     tagline: "Your program, wherever you are",
     description:
@@ -58,7 +61,7 @@ export const services: Service[] = [
     accent: "sky",
   },
   {
-    key: "hybrid",
+    interest: "Hybrid coaching",
     name: "Hybrid Coaching",
     tagline: "The best of both",
     description:
@@ -72,26 +75,43 @@ export const services: Service[] = [
   },
 ];
 
-export const values: { title: string; body: string; icon: "target" | "medal" | "check" | "heart" }[] = [
+/** For someone who can't choose yet. */
+export const notSure: Service = {
+  interest: "Not sure yet",
+  name: "Not sure yet",
+  tagline: "That’s okay",
+  description: "I’ll follow up to learn more and recommend the right way to get started.",
+  points: [],
+  accent: "sky",
+};
+
+/** What her coaching is built on. Each is a plate on the home page's bar, in its own color. */
+export type Value = { key: "you" | "experience" | "form" | "together"; title: string; body: string; accent: "sky" | "coral" | "amber" | "deep" };
+
+export const values: Value[] = [
   {
+    key: "you",
     title: "Built Around You",
     body: "No two people get the same plan. Your program is shaped by your goals, your experience, and how your body actually moves.",
-    icon: "target",
+    accent: "sky",
   },
   {
+    key: "experience",
     title: "Real Experience",
     body: "Eight years of coaching real people through real progress — beginners finding their footing to seasoned lifters chasing new goals.",
-    icon: "medal",
+    accent: "coral",
   },
   {
+    key: "form",
     title: "Form First",
     body: "Strength that lasts starts with moving well. We dial in technique so every rep counts and you train without breaking down.",
-    icon: "check",
+    accent: "amber",
   },
   {
+    key: "together",
     title: "In It With You",
     body: "Coaching is a relationship. Whether we're in the gym or you're logging sessions from the road, I'm invested in your goals.",
-    icon: "heart",
+    accent: "deep",
   },
 ];
 
@@ -137,12 +157,6 @@ export const certifications: Certification[] = [
     accent: "coral",
     icon: "heart",
   },
-];
-
-export const stats: { value: string; label: string }[] = [
-  { value: "8+", label: "Years coaching" },
-  { value: "1:1", label: "Every program personal" },
-  { value: "2", label: "Ways to train — in person or online" },
 ];
 
 // `addon`: the Pilot Light add-on behind the page. While it's off, the link isn't shown.

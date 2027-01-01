@@ -31,32 +31,25 @@ export default function Contact() {
       </PageHead>
 
       <Section>
-        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <Card look="panel" accent="coral" className="p-7 md:p-9">
-              <FormHead title="Reach out">Ask about training or say hello. Spam protection keeps this inbox for real people only.</FormHead>
-              <ContactForm />
-            </Card>
-          </div>
-          <div className="lg:col-span-2">
-            <Card look="spine" accent="amber" className="p-7">
-              <Title as="h2" look="small">
-                What happens next
-              </Title>
-              <ol className="mt-4 space-y-4">
-                {steps.map((step, i) => (
-                  <li key={step.title} className="flex gap-3">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-coral font-heading text-sm font-extrabold tracking-brand text-ink">{i + 1}</span>
-                    <div>
-                      <span className="block text-sm font-extrabold">{step.title}</span>
-                      <span className="text-sm text-slate">{step.body}</span>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-          </div>
-        </div>
+        <FormHead title="Reach out">Ask about training or say hello. Spam protection keeps this inbox for real people only.</FormHead>
+        <ContactForm>
+          <Card look="spine" accent="amber" className="p-7">
+            <Title as="h2" look="small">
+              What happens next
+            </Title>
+            <ol className="mt-4 space-y-4">
+              {steps.map((step, i) => (
+                <li key={step.title} className="flex gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-coral font-heading text-sm font-extrabold tracking-brand text-ink">{i + 1}</span>
+                  <div>
+                    <span className="block text-sm font-extrabold">{step.title}</span>
+                    <span className="text-sm text-slate">{step.body}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </ContactForm>
       </Section>
 
       <EndBand look="close">However you want to train, it starts with a message. I&apos;m looking forward to hearing from you.</EndBand>

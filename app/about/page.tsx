@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/Button";
-import { accentAt, Card, Chip } from "@/components/Card";
+import { Card, Chip } from "@/components/Card";
 import { CertificateCard } from "@/components/CertificateCard";
 import { IconTile } from "@/components/Icon";
 import { EndBand, PageHead, Section, SectionHead } from "@/components/Page";
 import PhotoFrame from "@/components/PhotoFrame";
-import Title, { BigNumber, Eyebrow, Lit } from "@/components/Title";
+import { Steps } from "@/components/Steps";
+import Title, { Eyebrow, Lit } from "@/components/Title";
 import { certifications, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -27,8 +28,6 @@ const approach = [
     body: "We track progress, dial in form, and adjust as you get stronger, so you keep reaching goals instead of plateauing.",
   },
 ];
-
-const STEP_COLORS = ["text-sky-number", "text-coral-number", "text-amber-number"];
 
 export default function About() {
   return (
@@ -74,26 +73,14 @@ export default function About() {
         </div>
       </Section>
 
-      <Section>
-        <SectionHead eyebrow="How it works" title="Simple, personal, built to last" />
-        <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {approach.map((step, i) => (
-            <Card key={step.title} look="spine" accent={accentAt(i)} className="p-7">
-              <BigNumber look="step" className={STEP_COLORS[i]}>
-                0{i + 1}
-              </BigNumber>
-              <div className="mt-3">
-                <Title as="h3" look="card">
-                  {step.title}
-                </Title>
-              </div>
-              <p className="mt-2 leading-relaxed text-slate">{step.body}</p>
-            </Card>
-          ))}
-        </div>
+      <Section ground="paper">
+        <Title as="h2" look="section">
+          Simple, personal, built to last
+        </Title>
+        <Steps steps={approach} />
       </Section>
 
-      <Section ground="paper">
+      <Section>
         <Card look="hard" accent="sky" className="mx-auto max-w-4xl p-8 md:p-12">
           <div className="flex flex-col gap-6 md:flex-row md:items-center">
             <IconTile name="device" size="big" />

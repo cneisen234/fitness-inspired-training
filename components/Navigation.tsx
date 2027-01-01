@@ -35,7 +35,7 @@ export default function Navigation({ links }: { links: SiteNavLink[] }) {
     <>
       <nav aria-label="Main" className={`sticky top-0 z-50 border-b transition-all ${scrolled ? "border-sky-deep/22 bg-cream/88 backdrop-blur-md" : "border-transparent bg-cream"}`}>
         <div className="container mx-auto flex h-18 items-center justify-between px-4 py-3">
-          <Link href="/" className="group flex items-center gap-2.5" onClick={close}>
+          <Link href="/" className="flex items-center gap-2.5" onClick={close}>
             <EmblemBadge />
             <span className="leading-none">
               <span className="block font-heading text-xl leading-none font-extrabold tracking-brand md:text-[1.35rem]">Fitness Inspired</span>

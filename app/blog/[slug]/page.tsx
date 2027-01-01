@@ -42,7 +42,6 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
             {post.title}
           </Title>
           {post.excerpt && <p className="mt-5 text-lg leading-relaxed text-slate md:text-xl">{post.excerpt}</p>}
-          <div className="divider-pulse mt-8" />
         </div>
 
         {post.coverImageUrl && (

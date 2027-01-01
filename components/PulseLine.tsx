@@ -1,5 +1,5 @@
-/** The site's own mark: a heartbeat that runs flat, beats, and settles. Only decoration. `draw`: it draws itself in once. */
-export function PulseLine({ color, height, draw = false }: { color: string; height: number; draw?: boolean }) {
+/** The site's own mark: a heartbeat that runs flat, beats, and settles. Only decoration. */
+export function PulseLine({ color, height }: { color: string; height: number }) {
   return (
     <svg viewBox="0 0 240 40" height={height} preserveAspectRatio="none" aria-hidden="true" className="block w-full">
       <path
@@ -10,7 +10,6 @@ export function PulseLine({ color, height, draw = false }: { color: string; heig
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
-        className={draw ? "pulse-draw" : undefined}
       />
     </svg>
   );

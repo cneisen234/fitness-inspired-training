@@ -37,7 +37,6 @@ export default async function BlogIndex() {
       <Section ground="paper">
         {posts.length === 0 ? (
           <div className="mx-auto max-w-xl text-center">
-            <div className="divider-pulse mx-auto mb-8" />
             <Title as="h2" look="form">
               New posts are on the way
             </Title>

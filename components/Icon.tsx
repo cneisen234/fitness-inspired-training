@@ -7,13 +7,6 @@ const ICONS = {
       <path d="M10.5 18.5h3M9.5 7l1.6 1.6L14 5.7" />
     </>
   ),
-  target: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <circle cx="12" cy="12" r="4.5" />
-      <circle cx="12" cy="12" r="0.6" />
-    </>
-  ),
   medal: (
     <>
       <circle cx="12" cy="14.5" r="5.5" />

@@ -54,7 +54,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/plans/c
           )}
           <div className="mt-6 flex items-baseline justify-between border-t border-border pt-5">
             <span className="text-sm font-bold text-stone">Total (one-time)</span>
-            <BigNumber look="total">{formatCents(plan.priceCents)}</BigNumber>
+            <BigNumber>{formatCents(plan.priceCents)}</BigNumber>
           </div>
         </Card>
 

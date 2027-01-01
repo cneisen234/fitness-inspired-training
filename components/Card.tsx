@@ -5,9 +5,9 @@ const LOOKS = { panel: "panel", spine: "panel panel-spine", hard: "card-hard" };
 const ACCENTS = { sky: "accent-sky", coral: "accent-coral", amber: "accent-amber", deep: "accent-deep" };
 export type Accent = keyof typeof ACCENTS;
 
-const IN_TURN = ["sky", "coral", "amber", "deep"] as const;
-/** For cards in a row. `of`: how many colors take turns. */
-export const accentAt = (i: number, of = 3): Accent => IN_TURN[i % of];
+const IN_TURN = ["sky", "coral", "amber"] as const;
+/** For cards in a row. */
+export const accentAt = (i: number): Accent => IN_TURN[i % IN_TURN.length];
 
 type Look = { look: keyof typeof LOOKS; accent: Accent };
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Nunito_Sans } from "next/font/google";
+import { Kalam, Nunito, Nunito_Sans, Roboto_Slab } from "next/font/google";
 import Script from "next/script";
 import { connection } from "next/server";
 import Footer from "@/components/Footer";
@@ -20,6 +20,20 @@ const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   weight: ["400", "600", "700"],
   variable: "--font-nunito-sans",
+});
+
+/** Ashley's handwriting: her notes, the letter and the training log. */
+const kalam = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-kalam",
+});
+
+/** The lettering of her logo: what's stamped on iron, and prices. */
+const robotoSlab = Roboto_Slab({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-roboto-slab",
 });
 
 export const metadata: Metadata = {
@@ -48,7 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${nunitoSans.variable} h-full antialiased`}
+      className={`${nunito.variable} ${nunitoSans.variable} ${kalam.variable} ${robotoSlab.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <a href="#main-content" className="skip-link">Skip to content</a>

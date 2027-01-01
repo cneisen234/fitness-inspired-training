@@ -4,6 +4,7 @@ import { yearLabel } from "@/lib/dates";
 import type { SiteFooterColumn } from "@/lib/pilot-light";
 import { site } from "@/lib/site";
 import { Button, TextLink } from "./Button";
+import { Heartbeat } from "./Heartbeat";
 import { RecaptchaNote } from "./RecaptchaNote";
 import Title from "./Title";
 
@@ -20,7 +21,8 @@ const Column = ({ title, children }: { title: string; children: ReactNode }) => 
 
 export default function Footer({ columns }: { columns: SiteFooterColumn[] }) {
   return (
-    <footer className="lanes-dark mt-auto bg-ink">
+    <footer className="lanes-dark ground-ink relative mt-auto bg-ink">
+      <Heartbeat />
       <div className="container mx-auto px-4 py-16">
         <div className="grid gap-10 md:grid-cols-3">
           <div>

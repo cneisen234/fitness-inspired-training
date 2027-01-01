@@ -6,8 +6,11 @@ export function Emblem({ width, color }: { width: number; color: string }) {
 /** The emblem on its blue tile, beside the name. */
 export function EmblemBadge() {
   return (
-    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[0.77rem] border-2 border-ink bg-sky-deep shadow-(--shadow-badge) transition-transform group-hover:scale-105 group-hover:-rotate-3">
+    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-[0.77rem] border-2 border-ink bg-sky-deep shadow-(--shadow-badge)">
       <Emblem width={30} color="var(--paper)" />
     </span>
   );
 }
+
+/** The line under her logo, in its own lettering, as wide as what it stands in. */
+export const Slogan = ({ color, label }: { color: string; label: string }) => <span role="img" aria-label={label} className="slogan block w-full" style={{ backgroundColor: color }} />;

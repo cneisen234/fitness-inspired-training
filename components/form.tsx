@@ -14,6 +14,11 @@ import Title from "./Title";
 
 const Wrong = createContext<Problems>({});
 
+/** `boxes`: a label over each box. `letter`: the boxes are blanks in a handwritten note. */
+type Look = "boxes" | "letter";
+const InLook = createContext<Look>("boxes");
+const FORMS = { boxes: "space-y-4", letter: "letter" };
+
 /** `problems`: what's wrong now, by box. `send`: what to say when it didn't go through, nothing when it did. */
 export function useForm(problems: Problems, send: () => Promise<Refused | undefined>) {
   const [tried, setTried] = useState(0);
@@ -45,7 +50,7 @@ export function useForm(problems: Problems, send: () => Promise<Refused | undefi
 }
 
 /** `pays`: its button costs money, so only a press on the button sends it, never Enter in a box. */
-export function Form({ form, pays = false, children }: { form: ReturnType<typeof useForm>; pays?: boolean; children: ReactNode }) {
+export function Form({ form, look = "boxes", pays = false, children }: { form: ReturnType<typeof useForm>; look?: Look; pays?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLFormElement>(null);
   const { tried } = form;
   useEffect(() => {
@@ -55,7 +60,7 @@ export function Form({ form, pays = false, children }: { form: ReturnType<typeof
     <form
       ref={ref}
       noValidate
-      className="space-y-4"
+      className={FORMS[look]}
       onKeyDown={(e) => {
         if (pays && e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
       }}
@@ -64,7 +69,9 @@ export function Form({ form, pays = false, children }: { form: ReturnType<typeof
         void form.submit();
       }}
     >
-      <Wrong value={form.wrong}>{children}</Wrong>
+      <InLook value={look}>
+        <Wrong value={form.wrong}>{children}</Wrong>
+      </InLook>
     </form>
   );
 }
@@ -78,10 +85,12 @@ const RefreshButton = () => (
 
 /** The button that sends it, and under it what's to know, so nothing moves the button. */
 export function FormFoot({ form, sending, ready = true, children, note }: { form: ReturnType<typeof useForm>; sending: string; ready?: boolean; children: ReactNode; note?: string }) {
+  const isLetter = useContext(InLook) === "letter";
+  const small = `text-xs leading-relaxed text-stone ${isLetter ? "letter-small" : "text-center"}`;
   return (
     <>
-      <div>
-        <Button type="submit" kind="big" wide aria-disabled={form.sending || !ready}>
+      <div className={isLetter ? "mt-6 font-body leading-normal" : ""}>
+        <Button type="submit" kind="big" wide={!isLetter} aria-disabled={form.sending || !ready}>
           {form.sending ? sending : children}
         </Button>
         <div role="alert">
@@ -94,8 +103,8 @@ export function FormFoot({ form, sending, ready = true, children, note }: { form
           )}
         </div>
       </div>
-      {note && <p className="text-center text-xs leading-relaxed text-stone">{note}</p>}
-      <p className="text-center text-xs leading-relaxed text-stone">
+      {note && <p className={small}>{note}</p>}
+      <p className={small}>
         <RecaptchaNote />
       </p>
     </>
@@ -118,22 +127,38 @@ type BoxProps<Tag extends "input" | "select" | "textarea"> = Given & Omit<Compon
 function useBox({ label, name, required, optional }: Omit<Given, "value" | "onChange">) {
   const id = useId();
   const words = useContext(Wrong)[name];
+  const isLetter = useContext(InLook) === "letter";
+  const asked = optional ? `${label} (optional)` : label;
   return {
-    box: { id, name, className: "box", "aria-required": required, "aria-invalid": words ? true : undefined, "aria-describedby": words ? `${id}-says` : undefined },
-    around: (box: ReactNode) => (
-      <div>
-        <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
-          {label}
-          {optional && " (optional)"}
-        </label>
-        {box}
-        {words && (
-          <p id={`${id}-says`} className="problem mt-1.5">
-            {words}
-          </p>
-        )}
-      </div>
-    ),
+    isLetter,
+    words,
+    box: { id, name, className: isLetter ? "blank" : "box", "aria-required": required, "aria-invalid": words ? true : undefined, "aria-describedby": words ? `${id}-says` : undefined },
+    around: (box: ReactNode) =>
+      isLetter ? (
+        <span className="blank-place">
+          <label htmlFor={id} className="sr-only">
+            {asked}
+          </label>
+          {box}
+          {words && (
+            <span id={`${id}-says`} className="problem">
+              {words}
+            </span>
+          )}
+        </span>
+      ) : (
+        <div>
+          <label htmlFor={id} className="mb-1.5 block text-sm font-bold">
+            {asked}
+          </label>
+          {box}
+          {words && (
+            <p id={`${id}-says`} className="problem mt-1.5">
+              {words}
+            </p>
+          )}
+        </div>
+      ),
   };
 }
 
@@ -149,8 +174,28 @@ export function TextBox({ kind = "text", label, name, value, onChange, required,
 }
 
 export function LongBox({ label, name, value, onChange, required, optional, ...rest }: BoxProps<"textarea">) {
-  const { box, around } = useBox({ label, name, required, optional });
-  return around(<textarea {...rest} {...box} value={value} onChange={(e) => onChange(e.target.value)} />);
+  const { box, around, isLetter, words } = useBox({ label, name, required, optional });
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // In the letter there's no edge to scroll in: it's as tall as what's written.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !isLetter) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [isLetter, value]);
+
+  if (!isLetter) return around(<textarea {...rest} {...box} value={value} onChange={(e) => onChange(e.target.value)} />);
+  return (
+    <div className="goals">
+      <label htmlFor={box.id}>{label}</label>
+      <textarea {...rest} {...box} ref={ref} className="blank-goals" value={value} onChange={(e) => onChange(e.target.value)} />
+      {words && (
+        <p id={box["aria-describedby"]} className="problem">
+          {words}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function ChoiceBox({ options, label, name, value, onChange, required, optional, ...rest }: BoxProps<"select"> & { options: string[] }) {

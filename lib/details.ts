@@ -1,5 +1,7 @@
 // What a visitor types, and what's wrong with it, by box: the same rules at the box and on the server.
 
+import { notSure, services } from "@/lib/site";
+
 export type Problems = Record<string, string>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -21,7 +23,7 @@ function check(values: Partial<Record<keyof typeof MOST, string>>, needed: Probl
   return problems;
 }
 
-export const INTERESTS = ["In-person training", "Online training", "Hybrid coaching", "Not sure yet"];
+export const INTERESTS = [...services, notSure].map((s) => s.interest);
 
 export type Contact = { name: string; email: string; phone: string; interest: string; message: string };
 

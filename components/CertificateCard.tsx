@@ -70,12 +70,13 @@ export function CertificateCard({ cert }: { cert: Certification }) {
         </Button>
       </div>
 
-      {open && <Lightbox cert={cert} onClose={() => setOpen(false)} />}
+      {open && <CertificateViewer cert={cert} onClose={() => setOpen(false)} />}
     </Card>
   );
 }
 
-function Lightbox({ cert, onClose }: { cert: Certification; onClose: () => void }) {
+/** A certificate off the wall: the whole scan, over the page. */
+export function CertificateViewer({ cert, onClose }: { cert: Certification; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(true, onClose, dialogRef);
 
