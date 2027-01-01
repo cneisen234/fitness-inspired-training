@@ -292,7 +292,6 @@ h1, h2, h3, h4, h5, h6 {
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
   font-family: var(--font-body), sans-serif;
   font-weight: 800;
   font-size: 0.76rem;
@@ -333,15 +332,8 @@ h1, h2, h3, h4, h5, h6 {
 .d-2 { animation-delay: 0.16s; }
 .d-3 { animation-delay: 0.24s; }
 
-/* The dot on the 404 page's plate, beating like a heart. */
-@keyframes beat {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.65; }
-}
-.beat { animation: beat 1.8s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .beat {
+  .fade-up {
     animation: none;
     opacity: 1;
   }
@@ -688,9 +680,9 @@ main > :first-child > .heartbeat { display: none; }
   content: "";
   position: absolute;
   z-index: 1;
-  top: -17px; left: calc(50% - 64px);
-  width: 128px; height: 36px;
-  background-color: color-mix(in srgb, var(--amber) 76%, transparent);
+  top: calc(var(--tape-high, 36px) * -0.48); left: calc(50% - var(--tape-wide, 128px) / 2);
+  width: var(--tape-wide, 128px); height: var(--tape-high, 36px);
+  background-color: color-mix(in srgb, var(--tape, var(--amber)) 76%, transparent);
   transform: rotate(-3deg);
   clip-path: polygon(0 0, 2% 20%, 0 40%, 2% 60%, 0 80%, 2% 100%, 98% 100%, 100% 80%, 98% 60%, 100% 40%, 98% 20%, 100% 0);
 }
@@ -935,8 +927,8 @@ select.blank { appearance: none; padding-right: 26px; cursor: pointer; text-tran
   inset: -24px 14px auto;
   height: 46px;
   background:
-    radial-gradient(circle at 15px 38px, var(--steel-shade) 4.5px, transparent 5.3px) 0 0 / 30px 46px repeat-x,
-    linear-gradient(90deg, transparent 11px, var(--steel-dark) 11px, var(--paper) 13.5px, var(--steel) 16px, var(--steel-shade) 19px, transparent 19px) 0 0 / 30px 38px repeat-x;
+    radial-gradient(circle at 15px 38px, var(--steel-shade) 4.5px, transparent 5.3px) 0 0 / 30px 46px round no-repeat,
+    linear-gradient(90deg, transparent 11px, var(--steel-dark) 11px, var(--paper) 13.5px, var(--steel) 16px, var(--steel-shade) 19px, transparent 19px) 0 0 / 30px 38px round no-repeat;
 }
 .log-pad .log-list {
   margin-inline: -1.75rem;
@@ -958,6 +950,32 @@ select.blank { appearance: none; padding-right: 26px; cursor: pointer; text-tran
   .log-rings { height: 40px; background: linear-gradient(var(--sheet) 30%, var(--steel) 50%, var(--sheet) 70%); }
   .log-rings::before { inset: -8px 16px; background: linear-gradient(90deg, transparent 11px, var(--steel) 11px, var(--paper) 13px, var(--steel-dark) 16px, var(--steel-shade) 18px, transparent 18px) 0 0 / 36px 100%; }
 }
+
+/* ---- Blog posts and reviews: each on a page of her notebook, taped in its own color ---- */
+.sheet {
+  --tape: var(--accent);
+  position: relative;
+  border-radius: 5px;
+  background-color: var(--sheet);
+  box-shadow: var(--shadow-sheet);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.sheet:hover { transform: translateY(-5px); box-shadow: var(--shadow-sheet), 0 22px 40px -24px rgba(37, 51, 64, 0.5); }
+/* Written on the lines, from one edge of the page to the other. */
+.ruled {
+  --line: 36px;
+  --on: 26px;
+  min-height: calc(var(--line) * 2);
+  margin-inline: -1.75rem;
+  padding: 0 1.5rem calc(var(--line) - var(--on)) 3.3rem;
+  font: 400 1.15rem/var(--line) var(--font-hand), cursive;
+  color: var(--pen-blue);
+  overflow-wrap: anywhere;
+  background:
+    linear-gradient(90deg, transparent 2.5rem, var(--margin-line) 2.5rem calc(2.5rem + 2px), transparent calc(2.5rem + 2px)),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1.6px), var(--rule) calc(var(--line) - 1.6px) var(--line)) 0 calc(var(--on) - var(--line));
+}
+.snapshot { --tape-wide: 92px; --tape-high: 28px; position: relative; padding: 0.5rem; background-color: var(--paper); transform: rotate(-1.2deg); box-shadow: 0 12px 18px -10px rgba(20, 50, 74, 0.5), 0 1px 4px rgba(20, 50, 74, 0.2); }
 
 /* ---- Her three steps: dumbbells along a shelf ---- */
 .dumbbell-steps { display: grid; gap: 1.75rem; margin-top: 1.75rem; }

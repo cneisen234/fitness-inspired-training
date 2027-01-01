@@ -1,5 +1,4 @@
 import { Button } from "@/components/Button";
-import { Chip } from "@/components/Card";
 import Message from "@/components/Message";
 import { Lit } from "@/components/Title";
 
@@ -8,16 +7,11 @@ export default function NotFound() {
     <Message
       glow
       above={
-        <>
-          <Chip accent="coral" dot>
-            Page not found
-          </Chip>
-          <div className="my-5 flex items-center justify-center gap-2 sm:gap-3">
-            <Four />
-            <PulsePlate />
-            <Four />
-          </div>
-        </>
+        <div role="img" aria-label="404, page not found" className="mb-5 flex items-center justify-center gap-2 sm:gap-3">
+          <Four />
+          <PulsePlate />
+          <Four />
+        </div>
       }
       title={
         <>
@@ -66,7 +60,7 @@ function PulsePlate() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle className="beat" cx="82" cy="64" r="4.5" fill="var(--coral)" />
+      <circle cx="82" cy="64" r="4.5" fill="var(--coral)" />
     </svg>
   );
 }

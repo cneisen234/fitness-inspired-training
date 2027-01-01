@@ -2,7 +2,7 @@
 
 ## Decided for this site
 
-- The beating heart (`.beat`) stays (Chris, 2026-12-29).
+- The 404 page stands still: no beating dot, and no "Page not found" tag over the numbers (Chris, 2027-01-01).
 - A purchase is saved as unpaid, then the card is charged. It counts once Stripe says it's paid; a refused one is removed (Chris, 2026-12-29).
 - A customer's reply to their email goes to `CONTACT_TO_EMAIL`, Ashley's inbox (Chris, 2026-12-29).
 - `/admin` sends people to Pilot Light: the old dashboard is gone, the redirect stays (Chris).
@@ -18,6 +18,8 @@
   - **The letter** (`look="letter"` in `form.tsx`): the contact form, on Contact and never on Home, and the review form. It reads
     like a letter and fills its lines. The writing and the underlines stand on the rules (`--on`).
   - **The training log** (`TrainingLog`), Plans: what she saves in Pilot Light. Every plan shows equally, never behind tabs.
+  - **Blog and review cards** (`look="sheet"` in `Card`): each on a page of her notebook, with the words on the lines (`.ruled`).
+    Only the cards: the pages and the full posts keep their look.
   - **The steps** (`Steps`), About: a heavier dumbbell for each.
   - **The divider** (`Heartbeat`): one beat where two sections meet. A new kind of section needs its color in the `--above` list.
   - **Rejected, don't bring back:** the dumbbell that does reps, the week of dumbbells (it took away from 1 on 1), a steel bar
